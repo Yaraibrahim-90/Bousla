@@ -1,0 +1,867 @@
+{
+ "id": "python",
+ "title": "مسار محلل بيانات",
+ "stages": [
+  {
+   "id": "da-1",
+   "name": "أساسيات التحليل والتفكير بالبيانات",
+   "why": "تفهم شغلة المحلل وتسأل السؤال الصح قبل ما تفتح أي برنامج.",
+   "learn": "شغلة المحلل، أنواع البيانات، تحويل سؤال العمل لسؤال تحليل، إحصاء بسيط (متوسط، وسيط، انحراف).",
+   "can_do": "تقرا جدول بيانات وتقول إيه اللي ممكن نسأله منه.",
+   "topics": [],
+   "sources": [],
+   "checks": []
+  },
+  {
+   "id": "da-2",
+   "name": "Excel و Google Sheets",
+   "why": "أكتر أداة مطلوبة في الشغل اليومي (موجودة في أكتر من نص الوظايف).",
+   "learn": "تنظيف البيانات، الصيغ، الفلاتر وVLOOKUP/XLOOKUP، Pivot Tables، الرسومات.",
+   "can_do": "تنضّف جدول مبيعات وتطلع منه تقرير بـ Pivot ورسم.",
+   "topics": [],
+   "sources": [],
+   "checks": []
+  },
+  {
+   "id": "da-3",
+   "name": "SQL",
+   "why": "أكتر مهارة مطلوبة: بتسحب البيانات من قواعد البيانات بنفسك.",
+   "learn": "SELECT، WHERE، ORDER BY، GROUP BY، JOIN، دوال التجميع، Subqueries.",
+   "can_do": "تكتب استعلامات تجاوب أسئلة من قاعدة بيانات حقيقية.",
+   "topics": [],
+   "sources": [],
+   "checks": []
+  },
+  {
+   "id": "da-4",
+   "name": "التصوّر ولوحات المتابعة",
+   "why": "تعرض النتايج بشكل الناس تفهمه وتاخد منه قرار (Power BI أو Tableau، هنختار واحدة).",
+   "learn": "مبادئ التصوّر، أنواع الرسومات، لوحة متابعة تفاعلية، حكاية البيانات.",
+   "can_do": "تبني لوحة متابعة كاملة وتشرحها في دقيقتين.",
+   "topics": [],
+   "sources": [],
+   "checks": []
+  },
+  {
+   "id": "python-1",
+   "name": "بايثون لتحليل البيانات",
+   "why": "تأتمت شغلك وتحلل بيانات أكبر من الإكسل.",
+   "learn": "المتغيرات، الشروط واللوب، الدوال والقوائم، الملفات.",
+   "can_do": "تكتب برنامج صغير يقرا بيانات ويلخّصها.",
+   "topics": [
+    {
+     "id": "t01",
+     "title": "أول برنامج وتشغيل الكود",
+     "week": "1 · المتغيرات"
+    },
+    {
+     "id": "t02",
+     "title": "المتغيرات والتسمية",
+     "week": "1 · المتغيرات"
+    },
+    {
+     "id": "t03",
+     "title": "الأرقام والعمليات الحسابية",
+     "week": "1 · المتغيرات"
+    },
+    {
+     "id": "t04",
+     "title": "النصوص (strings)",
+     "week": "1 · المتغيرات"
+    },
+    {
+     "id": "t05",
+     "title": "مراجعة واختبار الأسبوع",
+     "week": "1 · المتغيرات"
+    },
+    {
+     "id": "t06",
+     "title": "القيم المنطقية والمقارنات",
+     "week": "2 · الشروط واللوب"
+    },
+    {
+     "id": "t07",
+     "title": "if / elif / else",
+     "week": "2 · الشروط واللوب"
+    },
+    {
+     "id": "t08",
+     "title": "حلقة while",
+     "week": "2 · الشروط واللوب"
+    },
+    {
+     "id": "t09",
+     "title": "حلقة for و range",
+     "week": "2 · الشروط واللوب"
+    },
+    {
+     "id": "t10",
+     "title": "مراجعة ولعبة تخمين رقم",
+     "week": "2 · الشروط واللوب"
+    },
+    {
+     "id": "t11",
+     "title": "تعريف دالة",
+     "week": "3 · الدوال والقوائم"
+    },
+    {
+     "id": "t12",
+     "title": "المدخلات والقيم الراجعة",
+     "week": "3 · الدوال والقوائم"
+    },
+    {
+     "id": "t13",
+     "title": "القوائم lists",
+     "week": "3 · الدوال والقوائم"
+    },
+    {
+     "id": "t14",
+     "title": "القواميس dictionaries",
+     "week": "3 · الدوال والقوائم"
+    },
+    {
+     "id": "t15",
+     "title": "مراجعة وبرنامج متوسط قايمة",
+     "week": "3 · الدوال والقوائم"
+    },
+    {
+     "id": "t16",
+     "title": "قراءة ملف نصي",
+     "week": "4 · الملفات"
+    },
+    {
+     "id": "t17",
+     "title": "كتابة ملف",
+     "week": "4 · الملفات"
+    },
+    {
+     "id": "t18",
+     "title": "ملفات CSV",
+     "week": "4 · الملفات"
+    },
+    {
+     "id": "t19",
+     "title": "قراءة إكسل",
+     "week": "4 · الملفات"
+    },
+    {
+     "id": "t20",
+     "title": "مراجعة واختبار الأسبوع",
+     "week": "4 · الملفات"
+    },
+    {
+     "id": "t21",
+     "title": "تحديد المشروع وخطواته",
+     "week": "5 · مشروع صغير"
+    },
+    {
+     "id": "t22",
+     "title": "قراءة البيانات",
+     "week": "5 · مشروع صغير"
+    },
+    {
+     "id": "t23",
+     "title": "التلخيص",
+     "week": "5 · مشروع صغير"
+    },
+    {
+     "id": "t24",
+     "title": "كتابة النتيجة",
+     "week": "5 · مشروع صغير"
+    },
+    {
+     "id": "t25",
+     "title": "عرض واختبار نهاية المرحلة",
+     "week": "5 · مشروع صغير"
+    }
+   ],
+   "sources": [
+    {
+     "id": "src-video",
+     "type": "video",
+     "title": "فيديوهات بايثون (لسه بنختار)",
+     "url": null,
+     "language": "ar",
+     "why": "شرح بالصوت والصورة.",
+     "verified": false,
+     "parts": [
+      {
+       "id": "v01",
+       "title": "أول برنامج وتشغيل الكود",
+       "minutes": 25,
+       "topic": "t01",
+       "estimated": true
+      },
+      {
+       "id": "v02",
+       "title": "المتغيرات والتسمية",
+       "minutes": 25,
+       "topic": "t02",
+       "estimated": true
+      },
+      {
+       "id": "v03",
+       "title": "الأرقام والعمليات الحسابية",
+       "minutes": 25,
+       "topic": "t03",
+       "estimated": true
+      },
+      {
+       "id": "v04",
+       "title": "النصوص (strings)",
+       "minutes": 25,
+       "topic": "t04",
+       "estimated": true
+      },
+      {
+       "id": "v06",
+       "title": "القيم المنطقية والمقارنات",
+       "minutes": 25,
+       "topic": "t06",
+       "estimated": true
+      },
+      {
+       "id": "v07",
+       "title": "if / elif / else",
+       "minutes": 25,
+       "topic": "t07",
+       "estimated": true
+      },
+      {
+       "id": "v08",
+       "title": "حلقة while",
+       "minutes": 25,
+       "topic": "t08",
+       "estimated": true
+      },
+      {
+       "id": "v09",
+       "title": "حلقة for و range",
+       "minutes": 25,
+       "topic": "t09",
+       "estimated": true
+      },
+      {
+       "id": "v11",
+       "title": "تعريف دالة",
+       "minutes": 25,
+       "topic": "t11",
+       "estimated": true
+      },
+      {
+       "id": "v12",
+       "title": "المدخلات والقيم الراجعة",
+       "minutes": 25,
+       "topic": "t12",
+       "estimated": true
+      },
+      {
+       "id": "v13",
+       "title": "القوائم lists",
+       "minutes": 25,
+       "topic": "t13",
+       "estimated": true
+      },
+      {
+       "id": "v14",
+       "title": "القواميس dictionaries",
+       "minutes": 25,
+       "topic": "t14",
+       "estimated": true
+      },
+      {
+       "id": "v16",
+       "title": "قراءة ملف نصي",
+       "minutes": 25,
+       "topic": "t16",
+       "estimated": true
+      },
+      {
+       "id": "v17",
+       "title": "كتابة ملف",
+       "minutes": 25,
+       "topic": "t17",
+       "estimated": true
+      },
+      {
+       "id": "v18",
+       "title": "ملفات CSV",
+       "minutes": 25,
+       "topic": "t18",
+       "estimated": true
+      },
+      {
+       "id": "v19",
+       "title": "قراءة إكسل",
+       "minutes": 25,
+       "topic": "t19",
+       "estimated": true
+      },
+      {
+       "id": "v21",
+       "title": "تحديد المشروع وخطواته",
+       "minutes": 25,
+       "topic": "t21",
+       "estimated": true
+      },
+      {
+       "id": "v22",
+       "title": "قراءة البيانات",
+       "minutes": 25,
+       "topic": "t22",
+       "estimated": true
+      },
+      {
+       "id": "v23",
+       "title": "التلخيص",
+       "minutes": 25,
+       "topic": "t23",
+       "estimated": true
+      },
+      {
+       "id": "v24",
+       "title": "كتابة النتيجة",
+       "minutes": 25,
+       "topic": "t24",
+       "estimated": true
+      }
+     ]
+    },
+    {
+     "id": "src-site",
+     "type": "website",
+     "title": "تمارين تفاعلية (لسه بنختار)",
+     "url": null,
+     "language": "en",
+     "why": "تطبيق عملي فوري.",
+     "verified": false,
+     "parts": [
+      {
+       "id": "s01",
+       "title": "print وجملة ترحيب",
+       "minutes": 15,
+       "topic": "t01",
+       "estimated": true
+      },
+      {
+       "id": "s02",
+       "title": "عرّفي 3 متغيرات واطبعيها",
+       "minutes": 15,
+       "topic": "t02",
+       "estimated": true
+      },
+      {
+       "id": "s03",
+       "title": "حاسبة بسيطة",
+       "minutes": 15,
+       "topic": "t03",
+       "estimated": true
+      },
+      {
+       "id": "s04",
+       "title": "دمج نصوص وطباعتها",
+       "minutes": 15,
+       "topic": "t04",
+       "estimated": true
+      },
+      {
+       "id": "s05",
+       "title": "تمارين مراجعة",
+       "minutes": 15,
+       "topic": "t05",
+       "estimated": true
+      },
+      {
+       "id": "s06",
+       "title": "مقارنات True/False",
+       "minutes": 15,
+       "topic": "t06",
+       "estimated": true
+      },
+      {
+       "id": "s07",
+       "title": "برنامج بيقرر حسب الدرجة",
+       "minutes": 15,
+       "topic": "t07",
+       "estimated": true
+      },
+      {
+       "id": "s08",
+       "title": "عدّاد لحد رقم",
+       "minutes": 15,
+       "topic": "t08",
+       "estimated": true
+      },
+      {
+       "id": "s09",
+       "title": "اطبعي جدول ضرب",
+       "minutes": 15,
+       "topic": "t09",
+       "estimated": true
+      },
+      {
+       "id": "s10",
+       "title": "لعبة تخمين رقم",
+       "minutes": 15,
+       "topic": "t10",
+       "estimated": true
+      },
+      {
+       "id": "s11",
+       "title": "دالة بتسلّم على اسم",
+       "minutes": 15,
+       "topic": "t11",
+       "estimated": true
+      },
+      {
+       "id": "s12",
+       "title": "دالة بترجّع مجموع",
+       "minutes": 15,
+       "topic": "t12",
+       "estimated": true
+      },
+      {
+       "id": "s13",
+       "title": "إضافة وحذف من قايمة",
+       "minutes": 15,
+       "topic": "t13",
+       "estimated": true
+      },
+      {
+       "id": "s14",
+       "title": "قاموس بيانات طالبة",
+       "minutes": 15,
+       "topic": "t14",
+       "estimated": true
+      },
+      {
+       "id": "s15",
+       "title": "احسبي متوسط قايمة",
+       "minutes": 15,
+       "topic": "t15",
+       "estimated": true
+      },
+      {
+       "id": "s16",
+       "title": "افتحي ملف واطبعي سطوره",
+       "minutes": 15,
+       "topic": "t16",
+       "estimated": true
+      },
+      {
+       "id": "s17",
+       "title": "اكتب نتيجة في ملف",
+       "minutes": 15,
+       "topic": "t17",
+       "estimated": true
+      },
+      {
+       "id": "s18",
+       "title": "اقرأ CSV واطبعي عمود",
+       "minutes": 15,
+       "topic": "t18",
+       "estimated": true
+      },
+      {
+       "id": "s19",
+       "title": "اقرأ شيت إكسل بـ openpyxl",
+       "minutes": 15,
+       "topic": "t19",
+       "estimated": true
+      },
+      {
+       "id": "s20",
+       "title": "تمارين مراجعة",
+       "minutes": 15,
+       "topic": "t20",
+       "estimated": true
+      },
+      {
+       "id": "s21",
+       "title": "اكتب الخطوات بالعربي",
+       "minutes": 15,
+       "topic": "t21",
+       "estimated": true
+      },
+      {
+       "id": "s22",
+       "title": "اقرأ ملف إكسل حقيقي",
+       "minutes": 15,
+       "topic": "t22",
+       "estimated": true
+      },
+      {
+       "id": "s23",
+       "title": "اجمعي واحسبي المتوسط",
+       "minutes": 15,
+       "topic": "t23",
+       "estimated": true
+      },
+      {
+       "id": "s24",
+       "title": "اكتب ملخص في ملف",
+       "minutes": 15,
+       "topic": "t24",
+       "estimated": true
+      },
+      {
+       "id": "s25",
+       "title": "اشرحي مشروعك لصاحبتك",
+       "minutes": 15,
+       "topic": "t25",
+       "estimated": true
+      }
+     ]
+    },
+    {
+     "id": "src-book",
+     "type": "book",
+     "title": "Automate the Boring Stuff with Python",
+     "url": "https://automatetheboringstuff.com",
+     "language": "en",
+     "why": "كتاب مجاني بيشرح بأمثلة عملية.",
+     "verified": false,
+     "parts": [
+      {
+       "id": "b01",
+       "title": "Python Basics",
+       "minutes": 15,
+       "topic": "t01",
+       "estimated": true
+      },
+      {
+       "id": "b02",
+       "title": "Python Basics",
+       "minutes": 15,
+       "topic": "t02",
+       "estimated": true
+      },
+      {
+       "id": "b03",
+       "title": "Python Basics",
+       "minutes": 15,
+       "topic": "t03",
+       "estimated": true
+      },
+      {
+       "id": "b04",
+       "title": "Python Basics",
+       "minutes": 15,
+       "topic": "t04",
+       "estimated": true
+      },
+      {
+       "id": "b05",
+       "title": "مراجعة الفصول",
+       "minutes": 15,
+       "topic": "t05",
+       "estimated": true
+      },
+      {
+       "id": "b06",
+       "title": "Flow Control",
+       "minutes": 15,
+       "topic": "t06",
+       "estimated": true
+      },
+      {
+       "id": "b07",
+       "title": "Flow Control",
+       "minutes": 15,
+       "topic": "t07",
+       "estimated": true
+      },
+      {
+       "id": "b08",
+       "title": "Flow Control",
+       "minutes": 15,
+       "topic": "t08",
+       "estimated": true
+      },
+      {
+       "id": "b09",
+       "title": "Flow Control",
+       "minutes": 15,
+       "topic": "t09",
+       "estimated": true
+      },
+      {
+       "id": "b10",
+       "title": "مراجعة الفصول",
+       "minutes": 15,
+       "topic": "t10",
+       "estimated": true
+      },
+      {
+       "id": "b11",
+       "title": "Functions + Lists + Dictionaries",
+       "minutes": 15,
+       "topic": "t11",
+       "estimated": true
+      },
+      {
+       "id": "b12",
+       "title": "Functions + Lists + Dictionaries",
+       "minutes": 15,
+       "topic": "t12",
+       "estimated": true
+      },
+      {
+       "id": "b13",
+       "title": "Functions + Lists + Dictionaries",
+       "minutes": 15,
+       "topic": "t13",
+       "estimated": true
+      },
+      {
+       "id": "b14",
+       "title": "Functions + Lists + Dictionaries",
+       "minutes": 15,
+       "topic": "t14",
+       "estimated": true
+      },
+      {
+       "id": "b15",
+       "title": "مراجعة الفصول",
+       "minutes": 15,
+       "topic": "t15",
+       "estimated": true
+      },
+      {
+       "id": "b16",
+       "title": "Reading and Writing Files + Excel",
+       "minutes": 15,
+       "topic": "t16",
+       "estimated": true
+      },
+      {
+       "id": "b17",
+       "title": "Reading and Writing Files + Excel",
+       "minutes": 15,
+       "topic": "t17",
+       "estimated": true
+      },
+      {
+       "id": "b18",
+       "title": "Reading and Writing Files + Excel",
+       "minutes": 15,
+       "topic": "t18",
+       "estimated": true
+      },
+      {
+       "id": "b19",
+       "title": "Reading and Writing Files + Excel",
+       "minutes": 15,
+       "topic": "t19",
+       "estimated": true
+      },
+      {
+       "id": "b20",
+       "title": "مراجعة الفصول",
+       "minutes": 15,
+       "topic": "t20",
+       "estimated": true
+      },
+      {
+       "id": "b21",
+       "title": "مراجعة فقط",
+       "minutes": 15,
+       "topic": "t21",
+       "estimated": true
+      },
+      {
+       "id": "b22",
+       "title": "مراجعة فقط",
+       "minutes": 15,
+       "topic": "t22",
+       "estimated": true
+      },
+      {
+       "id": "b23",
+       "title": "مراجعة فقط",
+       "minutes": 15,
+       "topic": "t23",
+       "estimated": true
+      },
+      {
+       "id": "b24",
+       "title": "مراجعة فقط",
+       "minutes": 15,
+       "topic": "t24",
+       "estimated": true
+      },
+      {
+       "id": "b25",
+       "title": "مراجعة الفصول",
+       "minutes": 15,
+       "topic": "t25",
+       "estimated": true
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "id": "c01",
+     "topic": "t01",
+     "question": "ناتج print(2 + 3) إيه؟",
+     "minutes": 5
+    },
+    {
+     "id": "c02",
+     "topic": "t02",
+     "question": "إيه الفرق بين المتغير والقيمة؟",
+     "minutes": 5
+    },
+    {
+     "id": "c03",
+     "topic": "t03",
+     "question": "ناتج 7 // 2 إيه؟",
+     "minutes": 5
+    },
+    {
+     "id": "c04",
+     "topic": "t04",
+     "question": "إزاي أدمج اسمين في جملة؟",
+     "minutes": 5
+    },
+    {
+     "id": "c05",
+     "topic": "t05",
+     "question": "اختبار 10 أسئلة من الأسبوع",
+     "minutes": 5
+    },
+    {
+     "id": "c06",
+     "topic": "t06",
+     "question": "ناتج 5 > 3 and 2 > 4 إيه؟",
+     "minutes": 5
+    },
+    {
+     "id": "c07",
+     "topic": "t07",
+     "question": "إمتى بيتنفذ else؟",
+     "minutes": 5
+    },
+    {
+     "id": "c08",
+     "topic": "t08",
+     "question": "إيه اللي بيوقف while؟",
+     "minutes": 5
+    },
+    {
+     "id": "c09",
+     "topic": "t09",
+     "question": "range(3) بيطلّع إيه؟",
+     "minutes": 5
+    },
+    {
+     "id": "c10",
+     "topic": "t10",
+     "question": "اختبار 10 أسئلة من الأسبوع",
+     "minutes": 5
+    },
+    {
+     "id": "c11",
+     "topic": "t11",
+     "question": "ليه بنستخدم الدوال؟",
+     "minutes": 5
+    },
+    {
+     "id": "c12",
+     "topic": "t12",
+     "question": "الفرق بين print و return؟",
+     "minutes": 5
+    },
+    {
+     "id": "c13",
+     "topic": "t13",
+     "question": "إزاي أوصل لآخر عنصر؟",
+     "minutes": 5
+    },
+    {
+     "id": "c14",
+     "topic": "t14",
+     "question": "إزاي أجيب قيمة من مفتاح؟",
+     "minutes": 5
+    },
+    {
+     "id": "c15",
+     "topic": "t15",
+     "question": "اختبار 10 أسئلة من الأسبوع",
+     "minutes": 5
+    },
+    {
+     "id": "c16",
+     "topic": "t16",
+     "question": "إيه وظيفة with open؟",
+     "minutes": 5
+    },
+    {
+     "id": "c17",
+     "topic": "t17",
+     "question": "الفرق بين وضع w و a؟",
+     "minutes": 5
+    },
+    {
+     "id": "c18",
+     "topic": "t18",
+     "question": "إزاي أفصل الأعمدة؟",
+     "minutes": 5
+    },
+    {
+     "id": "c19",
+     "topic": "t19",
+     "question": "إزاي أوصل لخلية معينة؟",
+     "minutes": 5
+    },
+    {
+     "id": "c20",
+     "topic": "t20",
+     "question": "اختبار 10 أسئلة من الأسبوع",
+     "minutes": 5
+    },
+    {
+     "id": "c21",
+     "topic": "t21",
+     "question": "إيه المدخلات والمخرجات؟",
+     "minutes": 5
+    },
+    {
+     "id": "c22",
+     "topic": "t22",
+     "question": "إزاي تتأكدي إن القراءة صح؟",
+     "minutes": 5
+    },
+    {
+     "id": "c23",
+     "topic": "t23",
+     "question": "إزاي تلخّص عمود؟",
+     "minutes": 5
+    },
+    {
+     "id": "c24",
+     "topic": "t24",
+     "question": "إزاي تحفظي الناتج؟",
+     "minutes": 5
+    },
+    {
+     "id": "c25",
+     "topic": "t25",
+     "question": "اختبار 10 أسئلة من المرحلة",
+     "minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "da-6",
+   "name": "مشروع ختامي وملف أعمال",
+   "why": "المشروع هو اللي بيثبت إنك بتعرف، مش الشهادة.",
+   "learn": "مشروع كامل من السؤال للتوصية، GitHub وPortfolio، السيرة الذاتية، مقابلات التوظيف.",
+   "can_do": "تنزّل مشروع على GitHub وتعرضه في مقابلة.",
+   "topics": [],
+   "sources": [],
+   "checks": []
+  }
+ ]
+}
