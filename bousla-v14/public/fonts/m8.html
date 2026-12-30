@@ -1,0 +1,21 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="m.css">
+<style>body{margin:0;background:#fff;color:#2b1a0b} .row{position:absolute;right:0;width:520px;height:40px;white-space:nowrap;line-height:40px}</style>
+</head><body><div class="row" style="top:0px;font-family:'Noto Kufi Arabic';font-weight:400" data-f="Noto Kufi Arabic 400"></div><div class="row" style="top:40px;font-family:'Noto Kufi Arabic';font-weight:600" data-f="Noto Kufi Arabic 600"></div><div class="row" style="top:80px;font-family:'Almarai';font-weight:400" data-f="Almarai 400"></div><div class="row" style="top:120px;font-family:'Almarai';font-weight:700" data-f="Almarai 700"></div><div class="row" style="top:160px;font-family:'Alexandria';font-weight:400" data-f="Alexandria 400"></div><div class="row" style="top:200px;font-family:'Cairo';font-weight:400" data-f="Cairo 400"></div><div class="row" style="top:240px;font-family:'Cairo';font-weight:600" data-f="Cairo 600"></div><div class="row" style="top:280px;font-family:'Readex Pro';font-weight:400" data-f="Readex Pro 400"></div><div class="row" style="top:320px;font-family:'IBM Plex Sans Arabic';font-weight:400" data-f="IBM Plex Sans Arabic 400"></div><div class="row" style="top:360px;font-family:'Tajawal';font-weight:400" data-f="Tajawal 400"></div><div class="row" style="top:400px;font-family:'Baloo Bhaijaan 2';font-weight:600" data-f="Baloo Bhaijaan 2 600"></div>
+<script>
+const fams=[['Noto Kufi Arabic', 400], ['Noto Kufi Arabic', 600], ['Almarai', 400], ['Almarai', 700], ['Alexandria', 400], ['Cairo', 400], ['Cairo', 600], ['Readex Pro', 400], ['IBM Plex Sans Arabic', 400], ['Tajawal', 400], ['Baloo Bhaijaan 2', 600]];
+const T="مش بنرميك على صفحة فاضية: بتقولنا عارف ولا مش عارف، وإحنا نوصلك للمسار.";
+(async()=>{
+ for(const [f,w] of fams){try{await document.fonts.load(w+" 40px '"+f+"'");}catch(e){}}
+ await document.fonts.ready;
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ const divs=[...document.querySelectorAll('.row')];
+ for(let i=0;i<fams.length;i++){
+   const [f,w]=fams[i];
+   let lo=8,hi=40;
+   for(let k=0;k<40;k++){const mid=(lo+hi)/2;ctx.font=w+" "+mid+"px '"+f+"'";if(ctx.measureText(T).width<482)lo=mid;else hi=mid;}
+   divs[i].style.fontSize=((lo+hi)/2).toFixed(2)+'px';
+   divs[i].textContent=T;
+ }
+ document.title='ready';
+})();
+</script></body></html>

@@ -1,0 +1,97 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SubmitForm } from "@/components/SubmitForm";
+import { getActiveEnrollment, getStageById, getStageProjects, getStageTasks, getStages, getTrackById, requireUser } from "@/lib/data";
+import { ar, countAr, dateLabel, nouns, PROJECT_STATUS_LABEL } from "@/lib/format";
+
+export default async function SubmitPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { supabase, user } = await requireUser();
+  const stage = await getStageById(supabase, id);
+  if (!stage) notFound();
+
+  const track = await getTrackById(supabase, stage.track_id);
+  const stages = track ? await getStages(supabase, track.id) : [];
+  const projects = await getStageProjects(supabase, user.id, stage.id);
+  const enrollment = await getActiveEnrollment(supabase, user.id);
+  const tasks = enrollment ? await getStageTasks(supabase, enrollment.id, stage.id) : [];
+  const pending = projects.find((p) => p.status === "pending");
+  const nextStage = stages.find((s) => s.ord === stage.ord + 1);
+
+  const briefLines = (stage.project_brief_ar ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const criteria = stage.project_criteria ?? [];
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <h1 className="page-title">مشروع المرحلة {ar(stage.ord)}</h1>
+        <p className="page-sub">
+          {[track?.name_ar, stage.name_ar, nextStage ? `آخر خطوة قبل المرحلة ${ar(nextStage.ord)}` : ""]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+
+      <div className="sub-stack">
+        {briefLines.length ? (
+          <section className="trk-card">
+            <h2 className="trk-card__label">المطلوب منك</h2>
+            <div className="sub-list">
+              {briefLines.map((line, index) => (
+                <div className="sub-list__row" key={line}>
+                  <span className="sub-list__num">{ar(index + 1)}</span>
+                  <span>{line}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {criteria.length ? (
+          <section className="trk-card">
+            <h2 className="trk-card__label">هيتقيّم على</h2>
+            <div className="sub-list">
+              {criteria.map((line, index) => (
+                <div className="sub-list__row" key={line}>
+                  <span className="sub-list__num">{ar(index + 1)}</span>
+                  <span>{line}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="trk-card">
+          <h2 className="trk-card__label">سلّم شغلك</h2>
+          {pending ? (
+            <div className="sub-done">
+              <span className="pill pill--teal">{PROJECT_STATUS_LABEL[pending.status] ?? pending.status}</span>
+              <p className="trk-card__meta">
+                {`سلّمت ${dateLabel(pending.submitted_at)}، ومستني المراجعة.`}
+              </p>
+              <Link className="btn" href={`/app/stage/${stage.id}`}>
+                رجوع للمرحلة
+              </Link>
+            </div>
+          ) : (
+            <>
+              <SubmitForm stageId={stage.id} />
+              <p className="quiz-back">
+                <Link href={`/app/stage/${stage.id}`}>رجوع للمرحلة</Link>
+              </p>
+            </>
+          )}
+        </section>
+
+        {tasks.length ? (
+          <p className="sub-foot">
+            {`${ar(tasks.filter((t) => t.status === "done").length)} من ${countAr(tasks.length, nouns.lesson)} خلصت في المرحلة دي.`}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
