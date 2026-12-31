@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="m.css"></head><body><pre id="o">waiting</pre>
+<script>
+const tests = [
+ ["بطل تدور", 218, 53],
+ ["الطريق بقى مرسوم.", 477, 51],
+ ["رحلة الطالب من أول دقيقة", 424, 40],
+ ["قلنا مجالك ووقتك، وإحنا نقسملك المسار خطوة خطوة، بمصادر راجعها الفريق. مجانًا.", 386, 15],
+ ["مش بنرميك على صفحة فاضية: بتقولنا عارف ولا مش عارف، وإحنا نوصلك للمسار.", 482, 15]
+];
+const sizes=[26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,54];
+const weights=[400,500,600,700,800,900];
+document.fonts.ready.then(()=>{
+ const c=document.createElement('canvas'); const ctx=c.getContext('2d');
+ let out={loaded:document.fonts.check('800 40px C'), rows:[]};
+ for(const [txt,tw,th] of tests){
+  for(const w of weights){ for(const s of sizes){
+    ctx.font = w+" "+s+"px C";
+    const m=ctx.measureText(txt);
+    out.rows.push({i:tests.findIndex(t=>t[0]===txt), w:w, s:s, width:+m.width.toFixed(1), ink:+(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent).toFixed(1)});
+  }}
+ }
+ document.getElementById('o').textContent=JSON.stringify(out);
+});
+</script></body></html>

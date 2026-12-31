@@ -1,0 +1,8 @@
+@font-face {
+  font-family: 'Noto Kufi Arabic';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(/fonts/noto-kufi-var.ttf) format('truetype-variations'),
+       url(/fonts/noto-kufi-var.ttf) format('truetype');
+}

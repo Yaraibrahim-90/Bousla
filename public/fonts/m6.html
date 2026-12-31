@@ -1,0 +1,23 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="m.css">
+<style>body{margin:0;background:#fff;color:#2b1a0b;font-family:sans-serif}
+.row{width:169px;height:26px;overflow:hidden;white-space:nowrap;padding-top:4px}
+</style></head><body><div id="rows"></div>
+<script>
+const fams=[["Noto Kufi Arabic",400],["Noto Kufi Arabic",600],["Almarai",400],["Almarai",700],["Alexandria",400],["Cairo",400],["Cairo",600],["Readex Pro",400],["IBM Plex Sans Arabic",400]];
+const T="مش بنرميك على صفحة فاضية: بتقولنا عارف ولا مش عارف، وإحنا نوصلك للمسار.";
+const TARGET=482;
+(async()=>{
+ for(const [f,w] of fams){try{await document.fonts.load(w+" 40px '"+f+"'");}catch(e){}}
+ await document.fonts.ready;
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ const box=document.getElementById('rows');
+ for(const [f,w] of fams){
+   let lo=8,hi=40;
+   for(let i=0;i<40;i++){const mid=(lo+hi)/2;ctx.font=w+" "+mid+"px '"+f+"'";const m=ctx.measureText(T);if(m.width<TARGET)lo=mid;else hi=mid;}
+   const s=(lo+hi)/2;
+   const d=document.createElement('div');d.className='row';
+   d.style.fontFamily="'"+f+"'";d.style.fontWeight=w;d.style.fontSize=s.toFixed(2)+'px';
+   d.textContent=T; box.appendChild(d);
+ }
+})();
+</script></body></html>
