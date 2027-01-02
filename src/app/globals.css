@@ -1637,11 +1637,27 @@ a.adm-row { text-decoration: none; color: inherit; }
 /* ===== item 27: phones. The deck is a desktop frame, so the shell folds into one column
    and the sidebar becomes a bottom bar instead of a right rail. ===== */
 @media (max-width: 899px) {
-  .auth { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .auth { display: flex; align-items: center; justify-content: center; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; padding: 14px; background: var(--cream); }
   .auth__panel { display: none; }
-  .auth__form { padding: 24px 18px 32px; }
-  .auth__title { font-size: 22px; }
-  .auth__brand { align-self: center; margin-bottom: 18px; }
+  .auth__form {
+    max-width: 470px; width: 100%; margin: 0 auto; min-height: 0;
+    justify-content: flex-start; padding: 20px 16px calc(22px + env(safe-area-inset-bottom));
+    background: var(--white); border: 1.6px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow);
+  }
+  .auth__title { font-size: 25px; line-height: 31px; }
+  .auth__sub { font-size: 13.5px; margin-top: 8px; }
+  .auth__brand { align-self: center; margin: 2px 0 20px; }
+  .auth__form .label { font-size: 12px; margin-bottom: 7px; }
+  .auth__form .input { height: 50px; border-radius: 12px; font-size: 14px; padding: 0 16px; }
+  .auth__form .btn--block { height: 50px; border-radius: 12px; font-size: 15px; }
+  .auth__form .btn--google { height: 46px; border-radius: 12px; font-size: 13px; }
+  .auth__row { font-size: 13px; margin-top: 6px; }
+  .auth__or { margin: 14px 0; font-size: 12.5px; }
+  .auth__foot { font-size: 13.5px; margin-top: 16px; }
+  .auth__chips { margin-top: 16px; }
+  .checkline { font-size: 13px; gap: 8px; }
+  .checkline input { width: 18px; height: 18px; }
+  .form-error, .form-note, .form-notice { font-size: 12.5px; padding: 10px 12px; }
 
   .shell { display: block; }
   .sidebar {
