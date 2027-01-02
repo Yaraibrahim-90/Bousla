@@ -17,12 +17,29 @@ export type StageSourceCard = {
 };
 
 type Props = {
+  /* the id of the thing being started: a stage id or a course id */
   stageId: string;
   cards: StageSourceCard[];
   nextTaskHref: string | null;
+  /* the hidden field the action reads the id from */
+  idName?: string;
+  /* null hides «غيّر المصادر» — a course's source list belongs to whoever built the course */
+  changeHref?: string | null;
+  hint?: string;
+  partsLabel?: string;
+  action?: (formData: FormData) => Promise<void>;
 };
 
-export function StageSources({ stageId, cards, nextTaskHref }: Props) {
+export function StageSources({
+  stageId,
+  cards,
+  nextTaskHref,
+  idName = "stageId",
+  changeHref,
+  hint = "أو مش عاجبك، اختار مصدر تاني لنفس المرحلة.",
+  partsLabel = "أجزاء المرحلة",
+  action = chooseSourceAction,
+}: Props) {
   const [selected, setSelected] = useState<string>(
     cards.find((card) => card.isChosen)?.sourceId ?? "",
   );
@@ -60,18 +77,20 @@ export function StageSources({ stageId, cards, nextTaskHref }: Props) {
       </div>
 
       <div className="stg-actions">
-        <span className="stg-actions__hint">أو مش عاجبك، اختار مصدر تاني لنفس المرحلة.</span>
+        <span className="stg-actions__hint">{hint}</span>
         <div className="stg-actions__btns">
-          <Link className="btn" href={`/app/stage/${stageId}/sources`}>
-            غيّر المصادر
-          </Link>
+          {changeHref === null ? null : (
+            <Link className="btn" href={changeHref ?? `/app/stage/${stageId}/sources`}>
+              غيّر المصادر
+            </Link>
+          )}
           {nextTaskHref && current?.isChosen ? (
             <Link className="btn btn--primary" href={nextTaskHref}>
               كمل بالمصدر دا
             </Link>
           ) : (
-            <form action={chooseSourceAction}>
-              <input type="hidden" name="stageId" value={stageId} />
+            <form action={action}>
+              <input type="hidden" name={idName} value={stageId} />
               <input type="hidden" name="sourceId" value={selected} />
               <button type="submit" className="btn btn--primary" disabled={!selected}>
                 كمل بالمصدر دا
@@ -83,7 +102,7 @@ export function StageSources({ stageId, cards, nextTaskHref }: Props) {
 
       <section className="trk-card stg-parts">
         <div className="stg-parts__head">
-          <h2 className="trk-card__label">أجزاء المرحلة</h2>
+          <h2 className="trk-card__label">{partsLabel}</h2>
           {current && current.partCount > 0 ? (
             <span className="pill pill--sm">{countAr(current.partCount, nouns.part)}</span>
           ) : null}

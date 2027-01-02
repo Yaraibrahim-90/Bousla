@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/app/track?track=qa-test-track',{waitUntil:'networkidle'});
+console.log('preview:', (await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(0,240));
+const btn=p.locator('a.btn, button').filter({hasText:'افتح المسار'}).first();
+await btn.click();
+await p.waitForTimeout(3500);
+console.log('after open:', p.url());
+await p.goto('http://localhost:3000/app/me',{waitUntil:'networkidle'});
+await p.waitForTimeout(800);
+console.log('ME:', (await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(100,420));
+await p.screenshot({path:'/workspace/shots/qa-me.png'});
+await b.close();

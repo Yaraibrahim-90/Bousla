@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1280,height:900}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/admin/tracks',{waitUntil:'networkidle'});
+console.log('before:', (await p.evaluate(()=>document.body.innerText.match(/[٠-٩]+ مسارات/)?.[0]||'?')));
+const ok=await p.evaluate(()=>{
+  const forms=[...document.querySelectorAll('form')];
+  const f=forms.find(f=>f.querySelector('input[name="confirm"][type="checkbox"]') && f.closest('div.card') && f.closest('div.card').innerText.includes('مسار تجريبي QA'));
+  if(!f) return 'no-form';
+  f.querySelector('input[name="confirm"]').checked=true;
+  f.requestSubmit();
+  return 'submitted';
+});
+console.log(ok);
+await p.waitForTimeout(4000);
+await p.goto('http://localhost:3000/admin/tracks',{waitUntil:'networkidle'});
+const t=await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));
+console.log('after:', t.slice(0,80));
+console.log('QA track present:', t.includes('مسار تجريبي QA'));
+await b.close();

@@ -10,19 +10,24 @@ export default async function AdminTracksPage({
   const query = await searchParams;
   const { supabase } = await requireAdmin();
 
-  const fields = await getFields(supabase);
-  const { data: trackRows } = await supabase.from("tracks").select("*").order("sort", { ascending: true });
+  const [fields, { data: trackRows }] = await Promise.all([
+    getFields(supabase),
+    supabase.from("tracks").select("*").order("sort", { ascending: true }),
+  ]);
   const tracks = (trackRows as
     | { id: string; name_ar: string; slug: string; field_id: string; summary_ar: string | null; is_published: boolean; sort: number; color: string | null }[]
     | null) ?? [];
 
   const stagesByTrack = new Map<string, Awaited<ReturnType<typeof getStages>>>();
   const statsByTrack = new Map<string, { sourceCount: number; minutes: number }>();
-  for (const track of tracks) {
-    stagesByTrack.set(track.id, await getStages(supabase, track.id));
-    const stats = await getTrackStats(supabase, track.id);
-    statsByTrack.set(track.id, { sourceCount: stats.sourceCount, minutes: stats.minutes });
-  }
+  const [allStages, allStats] = await Promise.all([
+    Promise.all(tracks.map((track) => getStages(supabase, track.id))),
+    Promise.all(tracks.map((track) => getTrackStats(supabase, track.id))),
+  ]);
+  tracks.forEach((track, index) => {
+    stagesByTrack.set(track.id, allStages[index]);
+    statsByTrack.set(track.id, { sourceCount: allStats[index].sourceCount, minutes: allStats[index].minutes });
+  });
 
   const published = tracks.filter((t) => t.is_published).length;
   const drafts = tracks.length - published;

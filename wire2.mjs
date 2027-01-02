@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ storageState: '.auth.json', viewport: { width: 1110, height: 697 } });
+const p = await c.newPage();
+await p.goto('http://localhost:3000/admin/stats', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+const txt = await p.evaluate(() => document.body.innerText.replace(/\n+/g, ' | '));
+console.log(txt.slice(0, 900));
+await p.screenshot({ path: '/workspace/shots/adm-stats-v5.png', fullPage: true });
+await b.close();

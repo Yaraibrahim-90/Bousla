@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const ids = JSON.parse(fs.readFileSync('/workspace/shots/ids.json','utf8'));
+const B='http://localhost:3312';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('form button[type="submit"]'); await p.waitForTimeout(5000);
+await p.goto(B+`/admin/stage/${ids.stage}/parts`,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2000);
+const vals = await p.$$eval('input[type="number"]', els => els.map(e=>e.value));
+console.log('values now:', JSON.stringify(vals.slice(0,4)), 'nonzero:', vals.filter(v=>v!=='0').length);
+await p.screenshot({path:'/workspace/shots/v12-adm-parts.png', fullPage:true});
+await b.close();

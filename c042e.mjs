@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('.qa-pass','utf8').trim();
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1110, height: 697 }, deviceScaleFactor: 2 });
+const p = await c.newPage();
+await p.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('#email');
+await p.fill('#email','yara.ibr0405@gmail.com');
+await p.fill('#password', pass);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(6000);
+await p.goto('http://localhost:3000/app/community/group/cd0c40cd-0cbf-494d-84f5-23608aa3f742', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: '/workspace/shots/c042e.png' });
+await b.close();
+console.log('ok');

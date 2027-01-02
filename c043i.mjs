@@ -1,0 +1,48 @@
+import { chromium } from 'playwright-core';
+import { createClient } from "@supabase/supabase-js";
+import fs from 'fs';
+const env = fs.readFileSync(".env.local","utf8");
+const gk = k => (env.match(new RegExp("^"+k+"=(.*)$","m"))||[])[1]?.trim();
+const sb = createClient(gk("NEXT_PUBLIC_SUPABASE_URL"), gk("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
+const pass = fs.readFileSync('.qa-pass','utf8').trim();
+await sb.auth.signInWithPassword({ email:"yara.ibr0405@gmail.com", password: pass });
+
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1110, height: 697 }, deviceScaleFactor: 2 });
+const p = await c.newPage();
+await p.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('#email');
+await p.fill('#email','yara.ibr0405@gmail.com');
+await p.fill('#password', pass);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(6000);
+
+await p.goto('http://localhost:3000/app/community/new', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+await p.fill('input[name="title_ar"]', 'تحدي تجربة — بيتشال الصبح ٢');
+await p.getByRole('button', { name: '٧ يوم' }).click();
+await p.getByRole('button', { name: '٣٠ د' }).click();
+await p.waitForTimeout(800);
+console.log('preview before submit:', await p.locator('.chal-preview').innerText());
+await p.getByRole('button', { name: 'اعمل التحدي' }).click();
+await p.waitForTimeout(7000);
+const url = p.url();
+console.log('challenge url:', url);
+await p.screenshot({ path: '/workspace/shots/c043i.png' });
+const cid = url.split('/challenge/')[1]?.split('?')[0];
+const row = await sb.from('challenges').select('title_ar, days, minutes_per_day, starts_at').eq('id', cid).maybeSingle();
+console.log('stored:', JSON.stringify(row.data), row.error?.message ?? '');
+
+const gid = 'cd0c40cd-0cbf-494d-84f5-23608aa3f742';
+await p.goto(`http://localhost:3000/app/community/group/${gid}`, { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+await p.fill('textarea[name="body"]', 'أول بوست في المجموعة التجريبية — بيتشال الصبح.');
+await p.waitForTimeout(600);
+await p.getByRole('button', { name: 'ابعت' }).click();
+await p.waitForTimeout(6000);
+console.log('after post url:', p.url());
+const posts = await sb.from('group_posts').select('id, body').eq('group_id', gid);
+console.log('posts rows:', posts.data?.length, posts.error?.message ?? '');
+await p.screenshot({ path: '/workspace/shots/c042d.png' });
+await p.screenshot({ path: '/workspace/shots/c042d-full.png', fullPage: true });
+await b.close();

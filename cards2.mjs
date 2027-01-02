@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3335';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(5000);
+await p.goto(B+'/app/tracks?tab=courses',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+console.log('cards:', await p.locator('.ccard').count(), '| grid width fill:', await p.evaluate(()=>{const g=document.querySelector('.cgrid'); return g? Math.round(g.getBoundingClientRect().width):0;}));
+await p.screenshot({path:'/workspace/shots/i15-cards2.png',fullPage:true});
+await b.close();

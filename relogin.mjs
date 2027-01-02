@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/login',{waitUntil:'networkidle'});
+await p.fill('input[name=email]','yara.ibr0405@gmail.com');
+await p.fill('input[name=password]','Bousla-QA-2026');
+await p.locator('form button[type=submit]').first().click();
+await p.waitForURL(/\/app/,{timeout:20000}).catch(()=>{});
+await p.waitForLoadState('networkidle');
+console.log('LANDED',p.url());
+await p.context().storageState({path:'.auth.json'});
+await b.close();

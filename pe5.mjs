@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3362';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(4500);
+await p.goto(B+'/app/me/index',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200);
+const h = await p.content();
+console.log('marahil edit btn', /عدّل الخطة/.test(h), 'hrefs', JSON.stringify([...h.matchAll(/href="(\/plan\/[^"]*)"/g)].map(m=>m[1]).slice(0,4)));
+await p.screenshot({path:'/workspace/shots/pe5-marahil-card.png', fullPage:true});
+await b.close();

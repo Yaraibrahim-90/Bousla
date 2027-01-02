@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:1110,height:697},storageState:'/workspace/bousla/.auth.json'});
+const p=await ctx.newPage();
+await p.goto(process.argv[2],{waitUntil:'domcontentloaded',timeout:40000});
+await p.waitForTimeout(1500);
+const html=await p.content();
+console.log('has quiz-back:', html.includes('quiz-back'), '| has raj3:', html.includes('\u0631\u062c\u0648\u0639'), '| len', html.length);
+const i=html.indexOf('SubmitForm');
+console.log('marker idx', i);
+await b.close();

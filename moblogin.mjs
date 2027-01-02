@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const B='http://localhost:3324';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const p = await c.newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1500);
+console.log('inputs', await p.$$eval('input', e=>e.map(x=>x.name+':'+x.type)));
+console.log('buttons', await p.$$eval('button', e=>e.map(x=>x.textContent?.trim().slice(0,20))));
+console.log('forms', await p.$$eval('form', e=>e.length));
+await p.screenshot({path:'/workspace/shots/mob-login.png',fullPage:false});
+await b.close();

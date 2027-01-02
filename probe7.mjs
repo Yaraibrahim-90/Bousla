@@ -1,0 +1,14 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+const env = fs.readFileSync('.env.local','utf8');
+const sb = createClient(env.match(/NEXT_PUBLIC_SUPABASE_URL=(.+)/)[1].trim(), env.match(/NEXT_PUBLIC_SUPABASE_ANON_KEY=(.+)/)[1].trim());
+await sb.auth.signInWithPassword({ email:'yara.ibr0405@gmail.com', password: fs.readFileSync('.qa-pass','utf8').trim() });
+const track='32befd1e-9f91-43cc-ae99-3493f982a19b';
+const { data: stages } = await sb.from('stages').select('id,ord,name_ar,est_minutes').eq('track_id',track).order('ord');
+const ids=stages.map(s=>s.id);
+const { data: links } = await sb.from('stage_sources').select('stage_id,source_id,is_default,sort,source:sources(title_ar,total_minutes)').in('stage_id',ids).order('sort');
+for (const s of stages) console.log(s.ord, JSON.stringify(links.filter(l=>l.stage_id===s.id).map(l=>({d:l.is_default,sort:l.sort,min:l.source?.total_minutes,t:(l.source?.title_ar||'').slice(0,18)}))));
+const { data: enr } = await sb.from('enrollments').select('id,current_stage_id').eq('track_id',track).limit(1);
+const { data: tasks } = await sb.from('day_tasks').select('stage_id,minutes,status').eq('enrollment_id', enr[0].id);
+const byStage={}; for (const t of tasks) byStage[t.stage_id]=(byStage[t.stage_id]||0)+t.minutes;
+console.log('tasks per stage', JSON.stringify(byStage), 'current', enr[0].current_stage_id);

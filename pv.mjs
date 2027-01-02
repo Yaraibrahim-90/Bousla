@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const SB='https://hyeihittxjbtrpzmyxvm.supabase.co', K='sb_publishable_xmxpvomBNx0rPmYsMoXLkA_D_rZt_T0';
+const B='http://localhost:3351';
+const tk = await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:'yara.ibr0405@gmail.com',password:pass})}).then(r=>r.json());
+const T=tk.access_token;
+const count=async()=>{const r=await fetch(`${SB}/rest/v1/page_views?select=path,created_at&order=created_at.desc&limit=5`,{headers:{apikey:K,Authorization:`Bearer ${T}`}}); return {code:r.status, j:await r.json()};};
+const before=await count();
+console.log('before:', before.code, Array.isArray(before.j)? before.j.length+' rows, newest '+(before.j[0]?.path??'-') : JSON.stringify(before.j).slice(0,120));
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(5000);
+for (const r of ['/app/today','/app/community','/app/me/plan']) { await p.goto(B+r,{waitUntil:'load'}); await p.waitForTimeout(600); }
+await p.waitForTimeout(2500);
+const after=await count();
+console.log('after:', after.code, Array.isArray(after.j)? after.j.map(x=>x.path).join(' | ') : JSON.stringify(after.j).slice(0,120));
+await b.close();

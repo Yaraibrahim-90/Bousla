@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/app',{waitUntil:'networkidle'});
+await p.waitForTimeout(900);
+console.log('TODAY:', (await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(240,560));
+await p.screenshot({path:'/workspace/shots/n1-today.png'});
+await Promise.all([p.waitForURL('**/app/day/**',{timeout:15000}),p.locator('a.btn',{hasText:'كمل الدرس'}).first().click()]);
+await p.waitForLoadState('networkidle'); await p.waitForTimeout(900);
+console.log('LESSON:', (await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(0,320));
+await p.screenshot({path:'/workspace/shots/n2-lesson.png'});
+await b.close();

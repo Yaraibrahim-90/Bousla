@@ -1,0 +1,43 @@
+import { chromium } from 'playwright-core';
+import { createClient } from "@supabase/supabase-js";
+import fs from 'fs';
+const env = fs.readFileSync(".env.local","utf8");
+const gk = k => (env.match(new RegExp("^"+k+"=(.*)$","m"))||[])[1]?.trim();
+const sb = createClient(gk("NEXT_PUBLIC_SUPABASE_URL"), gk("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
+const pass = fs.readFileSync('.qa-pass','utf8').trim();
+const { data: auth } = await sb.auth.signInWithPassword({ email:"yara.ibr0405@gmail.com", password: pass });
+const uid = auth.user.id;
+const read = async () => (await sb.from("profiles").select("notify_daily_reminder, notify_streak, notify_community, notify_badges, privacy_progress, privacy_streak").eq("id", uid).maybeSingle()).data;
+console.log('db before:', JSON.stringify(await read()));
+
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1110, height: 697 }, deviceScaleFactor: 2 });
+const p = await c.newPage();
+p.setDefaultTimeout(90000);
+await p.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await p.waitForSelector('#email', { timeout: 90000 });
+await p.fill('#email','yara.ibr0405@gmail.com');
+await p.fill('#password', pass);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(8000);
+await p.goto('http://localhost:3000/app/settings', { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.waitForSelector('.stg-switch', { timeout: 120000 });
+await p.waitForTimeout(2000);
+await p.screenshot({ path: '/workspace/shots/s9-settings.png' });
+console.log('switches:', await p.locator('.stg-switch').count());
+// turn the first switch off
+await p.locator('label.stg-row').first().click();
+await p.waitForTimeout(500);
+await p.getByRole('button', { name: 'تم' }).click();
+await p.waitForTimeout(6000);
+console.log('db after toggle off:', JSON.stringify(await read()));
+await p.screenshot({ path: '/workspace/shots/s9-settings-after.png' });
+// revert
+await p.reload({ waitUntil: 'domcontentloaded' });
+await p.waitForSelector('.stg-switch', { timeout: 60000 });
+await p.locator('label.stg-row').first().click();
+await p.waitForTimeout(500);
+await p.getByRole('button', { name: 'تم' }).click();
+await p.waitForTimeout(6000);
+console.log('db after revert:', JSON.stringify(await read()));
+await b.close();

@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const STAGE=fs.readFileSync('/tmp/stage1.txt','utf8').trim();
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:1110,height:697},deviceScaleFactor:1,storageState:'/workspace/bousla/.auth.json'});
+const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:3000/app/stage/'+STAGE,{waitUntil:'domcontentloaded',timeout:45000});
+await p.waitForTimeout(2500);
+await p.evaluate(()=>document.fonts.ready).catch(()=>{});
+await p.screenshot({path:'/workspace/shots/live-17-stage-arabic.png'});
+const cards=await p.$$('.stg-src');
+console.log('cards',cards.length);
+if(cards[1]) await cards[1].click();
+await p.waitForTimeout(700);
+await p.screenshot({path:'/workspace/shots/live-18-stage-english.png'});
+console.log('errors',errs.slice(0,3));
+await b.close();

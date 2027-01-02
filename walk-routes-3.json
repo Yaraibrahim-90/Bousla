@@ -1,0 +1,134 @@
+[
+ {
+  "num": "041",
+  "name": "community-group",
+  "path": "/app/community/group/00000000-0000-0000-0000-000000000000",
+  "auth": "user"
+ },
+ {
+  "num": "042",
+  "name": "community-groups-new",
+  "path": "/app/community/groups/new",
+  "auth": "user"
+ },
+ {
+  "num": "043",
+  "name": "me-taqadum",
+  "path": "/app/me",
+  "auth": "user"
+ },
+ {
+  "num": "044",
+  "name": "me-marahil",
+  "path": "/app/me/index",
+  "auth": "user"
+ },
+ {
+  "num": "045",
+  "name": "me-plan",
+  "path": "/app/me/plan",
+  "auth": "user"
+ },
+ {
+  "num": "046",
+  "name": "me-progress",
+  "path": "/app/me/progress",
+  "auth": "user"
+ },
+ {
+  "num": "047",
+  "name": "me-badges",
+  "path": "/app/me/badges",
+  "auth": "user"
+ },
+ {
+  "num": "048",
+  "name": "me-certificate",
+  "path": "/app/me/certificate",
+  "auth": "user"
+ },
+ {
+  "num": "049",
+  "name": "me-share",
+  "path": "/app/me/share",
+  "auth": "user"
+ },
+ {
+  "num": "050",
+  "name": "me-projects",
+  "path": "/app/me/projects",
+  "auth": "user"
+ },
+ {
+  "num": "051",
+  "name": "notifications",
+  "path": "/app/notifications",
+  "auth": "user"
+ },
+ {
+  "num": "052",
+  "name": "profile",
+  "path": "/app/profile",
+  "auth": "user"
+ },
+ {
+  "num": "053",
+  "name": "settings",
+  "path": "/app/settings",
+  "auth": "user"
+ },
+ {
+  "num": "054",
+  "name": "app-plan-stage",
+  "path": "/app/plan/03b88973-7e45-431d-a664-015196451e1e",
+  "auth": "user"
+ },
+ {
+  "num": "055",
+  "name": "stage",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e",
+  "auth": "user"
+ },
+ {
+  "num": "056",
+  "name": "stage-inside",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/inside",
+  "auth": "user"
+ },
+ {
+  "num": "057",
+  "name": "stage-quiz",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/quiz",
+  "auth": "user"
+ },
+ {
+  "num": "058",
+  "name": "stage-sources",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/sources",
+  "auth": "user"
+ },
+ {
+  "num": "059",
+  "name": "stage-change-source",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/change-source",
+  "auth": "user"
+ },
+ {
+  "num": "060",
+  "name": "stage-submit",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/submit",
+  "auth": "user"
+ },
+ {
+  "num": "061",
+  "name": "stage-time",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/time",
+  "auth": "user"
+ },
+ {
+  "num": "062",
+  "name": "stage-status",
+  "path": "/app/stage/03b88973-7e45-431d-a664-015196451e1e/status",
+  "auth": "user"
+ }
+]

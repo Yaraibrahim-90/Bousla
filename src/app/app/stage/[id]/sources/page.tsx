@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SourcesPicker, type SourceOption } from "@/components/SourcesPicker";
 import { getProfile, getSourceParts, getStageById, getStageSources, getTrackById, requireUser } from "@/lib/data";
@@ -62,6 +63,13 @@ export default async function StageSourcesPage({ params }: { params: Promise<{ i
         dailyMinutes={profile?.daily_minutes ?? 30}
         sources={options}
       />
+
+      <div className="suggest">
+        <span>مش لاقي مصدر كويس؟ اقترح واحد</span>
+        <Link className="btn btn--sm" href={`/app/suggest?kind=source&stage=${stage.id}`}>
+          اقترح مصدر
+        </Link>
+      </div>
     </div>
   );
 }

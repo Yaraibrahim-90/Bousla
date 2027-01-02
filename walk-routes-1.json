@@ -1,0 +1,122 @@
+[
+ {
+  "num": "001",
+  "name": "landing",
+  "path": "/",
+  "auth": "none"
+ },
+ {
+  "num": "002",
+  "name": "login",
+  "path": "/login",
+  "auth": "none"
+ },
+ {
+  "num": "003",
+  "name": "signup",
+  "path": "/signup",
+  "auth": "none"
+ },
+ {
+  "num": "004",
+  "name": "forgot",
+  "path": "/forgot",
+  "auth": "none"
+ },
+ {
+  "num": "005",
+  "name": "reset",
+  "path": "/reset",
+  "auth": "none"
+ },
+ {
+  "num": "006",
+  "name": "terms",
+  "path": "/terms",
+  "auth": "none"
+ },
+ {
+  "num": "007",
+  "name": "privacy",
+  "path": "/privacy",
+  "auth": "none"
+ },
+ {
+  "num": "008",
+  "name": "not-found",
+  "path": "/this-page-does-not-exist",
+  "auth": "none"
+ },
+ {
+  "num": "009",
+  "name": "onb-known",
+  "path": "/onboarding/known",
+  "auth": "user"
+ },
+ {
+  "num": "010",
+  "name": "onb-pick",
+  "path": "/onboarding/pick",
+  "auth": "user"
+ },
+ {
+  "num": "011",
+  "name": "onb-q1",
+  "path": "/onboarding/q/1",
+  "auth": "user"
+ },
+ {
+  "num": "012",
+  "name": "onb-q2",
+  "path": "/onboarding/q/2",
+  "auth": "user"
+ },
+ {
+  "num": "013",
+  "name": "onb-q3",
+  "path": "/onboarding/q/3",
+  "auth": "user"
+ },
+ {
+  "num": "014",
+  "name": "onb-q4",
+  "path": "/onboarding/q/4",
+  "auth": "user"
+ },
+ {
+  "num": "015",
+  "name": "onb-q5",
+  "path": "/onboarding/q/5",
+  "auth": "user"
+ },
+ {
+  "num": "016",
+  "name": "onb-recommend",
+  "path": "/onboarding/recommend?a=0,1,0,1,0",
+  "auth": "user"
+ },
+ {
+  "num": "017",
+  "name": "onb-field",
+  "path": "/onboarding/field",
+  "auth": "user"
+ },
+ {
+  "num": "018",
+  "name": "today-public",
+  "path": "/today",
+  "auth": "user"
+ },
+ {
+  "num": "019",
+  "name": "plan-stage",
+  "path": "/plan/03b88973-7e45-431d-a664-015196451e1e",
+  "auth": "user"
+ },
+ {
+  "num": "020",
+  "name": "plan-ready",
+  "path": "/plan/03b88973-7e45-431d-a664-015196451e1e/ready",
+  "auth": "user"
+ }
+]

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 import type {
@@ -18,28 +19,29 @@ import type {
 
 export type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
-export async function requireUser() {
+/* cached per request: a layout and its page (and the shell) ask for the same session once */
+export const requireUser = cache(async function requireUser() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   return { supabase, user };
-}
+});
 
-export async function requireAdmin() {
+export const requireAdmin = cache(async function requireAdmin() {
   const { supabase, user } = await requireUser();
   const profile = await getProfile(supabase, user.id);
   if (!profile || profile.role !== "admin") redirect("/app");
   return { supabase, user, profile: profile as ProfileRow };
-}
+});
 
-export async function getProfile(supabase: SupabaseServerClient, userId: string) {
+async function _getProfile(supabase: SupabaseServerClient, userId: string) {
   const { data } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
   return (data as ProfileRow | null) ?? null;
 }
 
-export async function getActiveEnrollment(
+async function _getActiveEnrollment(
   supabase: SupabaseServerClient,
   userId: string,
 ): Promise<EnrollmentRow | null> {
@@ -83,7 +85,7 @@ export async function getTracks(supabase: SupabaseServerClient): Promise<TrackRo
   return (data as TrackRow[] | null) ?? [];
 }
 
-export async function getStages(supabase: SupabaseServerClient, trackId: string): Promise<StageRow[]> {
+async function _getStages(supabase: SupabaseServerClient, trackId: string): Promise<StageRow[]> {
   const { data } = await supabase
     .from("stages")
     .select("*")
@@ -155,7 +157,21 @@ export async function getSourceParts(
   return (data as SourcePartRow[] | null) ?? [];
 }
 
-export async function getStageProgress(
+/** every part of several sources in one round trip, so a stage page does not query per source */
+export async function getSourcePartsMany(
+  supabase: SupabaseServerClient,
+  sourceIds: string[],
+): Promise<SourcePartRow[]> {
+  if (!sourceIds.length) return [];
+  const { data } = await supabase
+    .from("source_parts")
+    .select("*")
+    .in("source_id", sourceIds)
+    .order("ord", { ascending: true });
+  return (data as SourcePartRow[] | null) ?? [];
+}
+
+async function _getStageProgress(
   supabase: SupabaseServerClient,
   enrollmentId: string,
 ): Promise<StageProgressRow[]> {
@@ -226,23 +242,23 @@ export async function getTodayBundle(
   const enrollment = await getActiveEnrollment(supabase, userId);
   if (!enrollment) return null;
 
-  const trackRow = await getTrackById(supabase, enrollment.track_id);
-  let fieldRow: FieldRow | null = null;
-  if (trackRow) {
-    const { data: field } = await supabase.from("fields").select("*").eq("id", trackRow.field_id).maybeSingle();
-    fieldRow = (field as FieldRow | null) ?? null;
-  }
-
-  const stages = await getStages(supabase, enrollment.track_id);
-  const progress = await getStageProgress(supabase, enrollment.id);
-
-  const { data: openTasks } = await supabase
-    .from("day_tasks")
-    .select("*")
-    .eq("enrollment_id", enrollment.id)
-    .eq("status", "todo")
-    .order("day_index", { ascending: true })
-    .limit(1);
+  /* these four do not depend on each other: one round trip instead of four */
+  const [trackRow, stages, progress, openTasksResult] = await Promise.all([
+    getTrackById(supabase, enrollment.track_id),
+    getStages(supabase, enrollment.track_id),
+    getStageProgress(supabase, enrollment.id),
+    supabase
+      .from("day_tasks")
+      .select("*")
+      .eq("enrollment_id", enrollment.id)
+      .eq("status", "todo")
+      .order("day_index", { ascending: true })
+      .limit(1),
+  ]);
+  const fieldRowPromise = trackRow
+    ? supabase.from("fields").select("*").eq("id", trackRow.field_id).maybeSingle()
+    : Promise.resolve({ data: null });
+  const openTasks = openTasksResult.data;
   const nextTask = ((openTasks as DayTaskRow[] | null) ?? [])[0] ?? null;
 
   let part: SourcePartRow | null = null;
@@ -261,13 +277,21 @@ export async function getTodayBundle(
   }
 
   const stage = nextTask ? stages.find((s) => s.id === nextTask.stage_id) ?? null : null;
-  const stageTasks = nextTask ? await getStageTasks(supabase, enrollment.id, nextTask.stage_id) : [];
 
-  const { data: doneRows } = await supabase
-    .from("day_tasks")
-    .select("id, done_at, minutes")
-    .eq("enrollment_id", enrollment.id)
-    .eq("status", "done");
+  const [stageTasks, doneResult, recentResult, fieldResult] = await Promise.all([
+    nextTask ? getStageTasks(supabase, enrollment.id, nextTask.stage_id) : Promise.resolve([]),
+    supabase.from("day_tasks").select("id, done_at, minutes").eq("enrollment_id", enrollment.id).eq("status", "done"),
+    supabase
+      .from("day_tasks")
+      .select("*, part:source_parts(*)")
+      .eq("enrollment_id", enrollment.id)
+      .not("done_at", "is", null)
+      .order("done_at", { ascending: false })
+      .limit(3),
+    fieldRowPromise,
+  ]);
+  const fieldRow = ((fieldResult as { data: FieldRow | null }).data ?? null) as FieldRow | null;
+  const doneRows = doneResult.data;
   const done = (doneRows as { id: string; done_at: string | null; minutes: number | null }[] | null) ?? [];
   const todayKey = new Date().toDateString();
   const doneToday = done
@@ -277,13 +301,7 @@ export async function getTodayBundle(
     new Set(done.filter((t) => t.done_at).map((t) => new Date(t.done_at as string).toDateString())),
   );
 
-  const { data: recent } = await supabase
-    .from("day_tasks")
-    .select("*, part:source_parts(*)")
-    .eq("enrollment_id", enrollment.id)
-    .not("done_at", "is", null)
-    .order("done_at", { ascending: false })
-    .limit(3);
+  const recent = recentResult.data;
 
   return {
     enrollment,
@@ -440,3 +458,11 @@ export async function getTrackBySlug(
   const { data } = await supabase.from("tracks").select("*").eq("slug", slug).maybeSingle();
   return (data as TrackRow | null) ?? null;
 }
+
+
+/* The app shell and the page inside it ask for the same rows in one request.
+   cache() keeps one round trip per row set instead of two. */
+export const getProfile = cache(_getProfile);
+export const getActiveEnrollment = cache(_getActiveEnrollment);
+export const getStages = cache(_getStages);
+export const getStageProgress = cache(_getStageProgress);

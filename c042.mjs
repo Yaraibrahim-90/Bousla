@@ -1,0 +1,34 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('.qa-pass','utf8').trim();
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1110, height: 697 }, deviceScaleFactor: 2 });
+const p = await c.newPage();
+await p.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('#email');
+await p.fill('#email','yara.ibr0405@gmail.com');
+await p.fill('#password', pass);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(6000);
+
+await p.goto('http://localhost:3000/app/community/new', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(2000);
+await p.fill('input[name="title_ar"]', 'تحدي تجربة — بيتشال الصبح');
+await p.fill('input[name="daily_task_ar"]', '١٠ أسئلة مراجعة سريعة');
+await p.waitForTimeout(400);
+await p.screenshot({ path: '/workspace/shots/c043g-form.png' });
+await p.getByRole('button', { name: 'اعمل التحدي' }).click();
+await p.waitForTimeout(6000);
+console.log('after create url:', p.url());
+await p.screenshot({ path: '/workspace/shots/c043g.png' });
+
+await p.goto('http://localhost:3000/app/community/groups/new', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(1500);
+await p.fill('input[name="name_ar"]', 'مجموعة تجربة — بتتشال الصبح');
+await p.fill('textarea[name="about_ar"]', 'مجموعة مؤقتة للتصوير، بتتشال الصبح.');
+await p.getByRole('button', { name: 'اعمل المجموعة' }).click();
+await p.waitForTimeout(6000);
+console.log('group url:', p.url());
+await p.screenshot({ path: '/workspace/shots/c042c.png' });
+await p.screenshot({ path: '/workspace/shots/c042c-full.png', fullPage: true });
+await b.close();

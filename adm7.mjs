@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+const r=await p.goto('http://localhost:3000/admin/tracks',{waitUntil:'networkidle'});
+const href=await p.evaluate(()=>{const a=[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='المراحل');return a?a.getAttribute('href'):null;});
+console.log('stages href:', href);
+const r2=await p.goto('http://localhost:3000'+href,{waitUntil:'networkidle'});
+await p.waitForTimeout(700);
+console.log('status',r2.status(),(await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(80,340));
+await p.screenshot({path:'/workspace/shots/adm-stages.png'});
+await b.close();

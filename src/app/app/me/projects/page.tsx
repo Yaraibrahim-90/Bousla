@@ -2,7 +2,12 @@ import Link from "next/link";
 import { ar, countAr, dateLabel, nouns, PROJECT_STATUS_LABEL } from "@/lib/format";
 import { getActiveEnrollment, getStages, getTrackById, requireUser } from "@/lib/data";
 
-export default async function MyProjectsPage() {
+export default async function MyProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ track?: string }>;
+}) {
+  const { track: trackFilter } = await searchParams;
   const { supabase, user } = await requireUser();
   const enrollment = await getActiveEnrollment(supabase, user.id);
   const stages = enrollment ? await getStages(supabase, enrollment.track_id) : [];
@@ -21,6 +26,7 @@ export default async function MyProjectsPage() {
     note: string | null;
   }[];
   const stageName = new Map(stages.map((s) => [s.id, s]));
+  const shown = trackFilter ? projects.filter((project) => stageName.has(project.stage_id)) : projects;
   const counts = {
     approved: projects.filter((p) => p.status === "approved").length,
     pending: projects.filter((p) => p.status === "pending").length,
@@ -48,7 +54,7 @@ export default async function MyProjectsPage() {
             </div>
           </section>
 
-          {projects.map((project) => {
+          {shown.map((project) => {
             const stage = stageName.get(project.stage_id);
             return (
               <section key={project.id} className="trk-card">

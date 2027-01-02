@@ -522,3 +522,37 @@ export async function reviewProjectFullAction(formData: FormData): Promise<void>
   revalidatePath(`/admin/reviews/${projectId}`);
   redirect(`/admin/reviews/${projectId}?saved=1`);
 }
+
+/** item 23: three project ideas per stage — title + steps, stored on the stage */
+export async function saveProjectIdeasAction(formData: FormData): Promise<void> {
+  const supabase = await assertAdmin();
+  const stageId = String(formData.get("stageId") ?? "");
+  const ideas: { title: string; requirement: string; steps: string[] }[] = [];
+  for (let i = 1; i <= 3; i++) {
+    const title = String(formData.get(`idea${i}_title`) ?? "").trim();
+    const requirement = String(formData.get(`idea${i}_requirement`) ?? "").trim();
+    const stepsRaw = String(formData.get(`idea${i}_steps`) ?? "");
+    if (!title) continue;
+    ideas.push({
+      title,
+      requirement,
+      steps: stepsRaw.split("\n").map((line) => line.trim()).filter(Boolean),
+    });
+  }
+  await supabase.from("stages").update({ project_ideas: ideas }).eq("id", stageId);
+  revalidatePath(`/admin/stage/${stageId}`);
+  redirect(`/admin/stage/${stageId}?saved=1`);
+}
+
+/** the admin clears a suggestion once it is handled */
+export async function deleteSuggestionAction(formData: FormData): Promise<void> {
+  const supabase = await assertAdmin();
+  const id = String(formData.get("id") ?? "");
+  /* RLS reports no error when it blocks a delete, so check that a row actually went */
+  const { data, error } = id
+    ? await supabase.from("field_suggestions").delete().eq("id", id).select("id")
+    : { data: [], error: null };
+  const removed = Array.isArray(data) && data.length > 0;
+  revalidatePath("/admin/suggestions");
+  redirect(error || !removed ? "/admin/suggestions?error=1" : "/admin/suggestions?deleted=1");
+}

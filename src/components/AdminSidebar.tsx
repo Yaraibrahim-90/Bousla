@@ -4,16 +4,18 @@ import Link from "next/link";
 import { ar } from "@/lib/format";
 import { usePathname } from "next/navigation";
 import { signOutAction } from "@/app/actions/auth";
-import { ClockIcon, CompassMark, FolderIcon, SparkIcon, TranslateIcon } from "@/components/Icons";
+import { ClockIcon, CompassMark, FolderIcon, SparkIcon, TranslateIcon, UsersIcon } from "@/components/Icons";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "نظرة عامة", icon: ClockIcon },
   { href: "/admin/students", label: "الطلاب", icon: FolderIcon },
   { href: "/admin/tracks", label: "المسارات", icon: SparkIcon },
   { href: "/admin/sources", label: "المصادر", icon: TranslateIcon },
+  { href: "/admin/courses", label: "الكورسات", icon: FolderIcon },
   { href: "/admin/quizzes", label: "الكويزات", icon: CompassMark },
   { href: "/admin/projects", label: "المشاريع", icon: FolderIcon },
   { href: "/admin/reviews", label: "المراجعات", icon: ClockIcon },
+  { href: "/admin/community", label: "المجتمع", icon: UsersIcon },
   { href: "/admin/stats", label: "الإحصائيات", icon: ClockIcon },
   { href: "/admin/notifications", label: "الإشعارات", icon: ClockIcon },
 ];

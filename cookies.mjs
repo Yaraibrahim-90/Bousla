@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3317';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const c = await b.newContext();
+const p = await c.newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('form:has(input[name="password"]) button[type="submit"]'); await p.waitForTimeout(5000);
+const cookies = await c.cookies();
+fs.writeFileSync('/tmp/cookies.txt', cookies.map(k=>`${k.name}=${k.value}`).join('; '));
+console.log('cookies', cookies.length);
+await b.close();

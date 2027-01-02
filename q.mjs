@@ -1,0 +1,14 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+const env=fs.readFileSync('.env.local','utf8');
+const get=k=>env.match(new RegExp('^'+k+'=(.*)$','m'))?.[1]?.trim();
+const su=createClient(get('NEXT_PUBLIC_SUPABASE_URL'),get('NEXT_PUBLIC_SUPABASE_ANON_KEY'));
+await su.auth.signInWithPassword({email:'yara.ibr0405@gmail.com',password:fs.readFileSync('.qa-pass','utf8').trim()});
+const q=await su.from('quiz_questions').select('id,stage_id,source_id,question_ar').limit(5);
+console.log('quiz_questions:', q.error? 'ERR '+q.error.message : JSON.stringify(q.data).slice(0,300));
+const st=await su.from('stages').select('ord,name_ar,why_ar,outcome_ar,project_brief_ar,project_criteria').eq('track_id','32befd1e-9f91-43cc-ae99-3493f982a19b').order('ord');
+console.log('stages:', JSON.stringify(st.data));
+const ss=await su.from('stage_sources').select('stage_id,source_id,is_default,lang').eq('stage_id','03b88973-7e45-431d-a664-015196451e1e');
+console.log('stage1 sources:', JSON.stringify(ss.data));
+const sp=await su.from('source_parts').select('id,source_id,ord,title,minutes').limit(5);
+console.log('parts sample:', JSON.stringify(sp.data));

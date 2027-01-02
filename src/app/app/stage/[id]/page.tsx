@@ -3,18 +3,14 @@ import { notFound } from "next/navigation";
 import { CheckIcon } from "@/components/Icons";
 import { StageSources } from "@/components/StageSources";
 import {
-  getActiveEnrollment,
-  getProfile,
-  getSourceParts,
-  getStageById,
-  getStageProgress,
   getQuizQuestions,
+  getSourcePartsMany,
+  getStageById,
   getStageSources,
   getStageTasks,
-  getStages,
   getTrackById,
-  requireUser,
 } from "@/lib/data";
+import { getShell } from "@/lib/shell";
 import { ar, countAr, LANG_LABEL, minutesLabel, nouns, partLabel, shortMinutes, SOURCE_TYPE_LABEL } from "@/lib/format";
 
 function videoIdFromUrl(url: string | null | undefined): string | null {
@@ -30,17 +26,23 @@ export default async function StagePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { supabase, user } = await requireUser();
-  const stage = await getStageById(supabase, id);
-  if (!stage) notFound();
+  const { supabase, shell } = await getShell();
+  const { enrollment, profile, stages, progress } = shell;
 
-  const track = await getTrackById(supabase, stage.track_id);
-  const stages = track ? await getStages(supabase, track.id) : [];
-  const sources = await getStageSources(supabase, stage.id);
-  const enrollment = await getActiveEnrollment(supabase, user.id);
-  const profile = await getProfile(supabase, user.id);
-  const progress = enrollment ? await getStageProgress(supabase, enrollment.id) : [];
+  /* the shell rows are already cached for this request; the stage page only asks for what it alone needs */
+  const [stage, sources] = await Promise.all([getStageById(supabase, id), getStageSources(supabase, id)]);
+  if (!stage) notFound();
+  const [track, partsBySource, tasks, quizRows] = await Promise.all([
+    getTrackById(supabase, stage.track_id),
+    getSourcePartsMany(
+      supabase,
+      sources.map((row) => row.source_id),
+    ),
+    (async () => (enrollment ? getStageTasks(supabase, enrollment.id, id) : []))(),
+    getQuizQuestions(supabase, id),
+  ]);
   const stageProgress = progress.find((row) => row.stage_id === stage.id) ?? null;
+  const partsOf = (sourceId: string) => partsBySource.filter((part) => part.source_id === sourceId);
 
   const chosenRow =
     sources.find((row) => row.source_id === stageProgress?.chosen_source_id) ??
@@ -49,15 +51,11 @@ export default async function StagePage({
     null;
   const chosen = chosenRow;
   const isChosen = Boolean(chosenRow && stageProgress?.chosen_source_id === chosenRow.source_id);
-  const parts = chosen ? await getSourceParts(supabase, chosen.source_id) : [];
-  const tasks =
-    enrollment && enrollment.track_id === stage.track_id
-      ? await getStageTasks(supabase, enrollment.id, stage.id)
-      : [];
+  const parts = chosen ? partsOf(chosen.source_id) : [];
   const cards = [];
   for (const link of sources) {
     if (!link.source) continue;
-    const sourceParts = await getSourceParts(supabase, link.source_id);
+    const sourceParts = partsOf(link.source_id);
     const videoId =
       sourceParts.find((part) => part.video_id)?.video_id ?? videoIdFromUrl(link.source.url);
     cards.push({
@@ -84,6 +82,9 @@ export default async function StagePage({
     tasks.filter((task) => task.status === "done" && task.source_part_id).map((task) => task.source_part_id),
   );
   const nextTask = tasks.find((task) => task.status === "todo") ?? null;
+  const doneTasks = tasks.filter((task) => task.status === "done").length;
+  /* the stage quiz and the stage project open only when every part of the stage is done */
+  const stageFinished = tasks.length > 0 && doneTasks === tasks.length;
 
   const daily = Math.max(5, profile?.daily_minutes ?? 30);
   const daysPerWeek = Math.min(7, Math.max(1, profile?.days_per_week ?? 5));
@@ -93,7 +94,6 @@ export default async function StagePage({
   const studyDays = totalMinutes ? Math.ceil(totalMinutes / daily) : 0;
   const estDays = studyDays ? Math.ceil((studyDays * 7) / daysPerWeek) : 0;
   const nextStage = stages.find((s) => s.ord === stage.ord + 1);
-  const quizRows = await getQuizQuestions(supabase, stage.id);
   const questions = quizRows.length;
   const learnings: string[] = [];
 
@@ -162,22 +162,50 @@ export default async function StagePage({
           </div>
 
           <section className="trk-card">
-            <h2 className="trk-card__label">آخر خطوتين في المرحلة</h2>
+            <h2 className="trk-card__label">أسئلة المرحلة</h2>
             <div className="adm-list">
-              <Link className="adm-row adm-row--tight" href={`/app/stage/${stage.id}/quiz`}>
-                <div className="adm-row__body">
-                  <div className="adm-row__title">أسئلة المرحلة</div>
-                  <div className="adm-row__meta">{questions ? countAr(questions, { one: "سؤال", two: "سؤالين", few: "أسئلة", many: "سؤال" }) : "لسه مفيش أسئلة"}</div>
+              {stageFinished && questions ? (
+                <Link className="adm-row adm-row--tight" href={`/app/stage/${stage.id}/quiz`}>
+                  <div className="adm-row__body">
+                    <div className="adm-row__title">أسئلة المرحلة</div>
+                    <div className="adm-row__meta">
+                      {countAr(questions, { one: "سؤال", two: "سؤالين", few: "أسئلة", many: "سؤال" })} · لازم ٧٠٪ للنجاح
+                    </div>
+                  </div>
+                  <span className="adm-pill">ابدأ</span>
+                </Link>
+              ) : (
+                <div className="adm-row adm-row--tight">
+                  <div className="adm-row__body">
+                    <div className="adm-row__title">أسئلة المرحلة</div>
+                    <div className="adm-row__meta">
+                      {!questions
+                        ? "لسه مفيش أسئلة للمرحلة"
+                        : `${ar(doneTasks)} من ${ar(tasks.length)} أجزاء — بتفتح لما تخلصهم كلهم`}
+                    </div>
+                  </div>
+                  <span className="adm-pill">مقفولة</span>
                 </div>
-                <span className="adm-pill">{questions ? "ابدأ" : "قريب"}</span>
-              </Link>
-              <Link className="adm-row adm-row--tight" href={`/app/stage/${stage.id}/submit`}>
-                <div className="adm-row__body">
-                  <div className="adm-row__title">مشروع المرحلة</div>
-                  <div className="adm-row__meta">سلّم شغلك، والفريق يراجعه</div>
+              )}
+
+              <h2 className="trk-card__label" style={{ marginTop: 12 }}>مشروع المرحلة</h2>
+              {stageFinished ? (
+                <Link className="adm-row adm-row--tight" href={`/app/stage/${stage.id}/submit`}>
+                  <div className="adm-row__body">
+                    <div className="adm-row__title">سلّم شغلك</div>
+                    <div className="adm-row__meta">الفريق بيراجعه في يوم على الأكثر</div>
+                  </div>
+                  <span className="adm-pill">سلّم</span>
+                </Link>
+              ) : (
+                <div className="adm-row adm-row--tight">
+                  <div className="adm-row__body">
+                    <div className="adm-row__title">سلّم شغلك</div>
+                    <div className="adm-row__meta">بيتفتح مع أسئلة المرحلة بعد كل الأجزاء</div>
+                  </div>
+                  <span className="adm-pill">مقفولة</span>
                 </div>
-                <span className="adm-pill">سلّم</span>
-              </Link>
+              )}
             </div>
           </section>
 

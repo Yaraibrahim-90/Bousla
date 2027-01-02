@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1280,height:900}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/admin/tracks',{waitUntil:'networkidle'});
+const form=p.locator('form').filter({has:p.locator('input[name="slug"]')}).first();
+await form.locator('input[name="name_ar"]').fill('مسار تجريبي QA');
+await form.locator('select[name="field_id"]').selectOption({index:0});
+await form.locator('input[name="slug"]').fill('qa-test-track');
+await form.locator('input[name="sort"]').fill('9');
+await form.locator('input[name="summary_ar"]').fill('مسار تجريبي للتحقق من فصل المسارات — هيتمسح بعد الاختبار.');
+await form.locator('button[type="submit"]').click();
+await p.waitForTimeout(4000);
+console.log('URL after submit:', p.url());
+console.log('track visible:', await p.locator('text=مسار تجريبي QA').count());
+await b.close();

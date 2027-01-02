@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3362';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(4500);
+await p.goto(B+'/app/me/track/04f34b8c-5bb0-4c06-ac0a-45038c5bdcdf',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200);
+const stats = await p.$$eval('.me-stat', els => els.map(e => e.textContent));
+console.log('stats', JSON.stringify(stats));
+const feed = await p.$$eval('.me-feed__row', els => els.map(e => e.textContent));
+console.log('feed', JSON.stringify(feed));
+await b.close();

@@ -16,7 +16,7 @@ type Member = { user_id: string; joined_at: string | null };
 type Checkin = { user_id: string; day_on: string };
 
 const DAY_MS = 86400000;
-const isoDay = (value: Date) => value.toISOString().slice(0, 10);
+const isoDay = (value: Date) => value.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
 
 /** day number inside the challenge, 1 = starts_at */
 function dayIndexOf(day: string, startsAt: string | null): number {
@@ -257,10 +257,11 @@ export default async function InsideChallengePage({
             {checkedToday ? (
               <p className="me-empty">اتسجل النهاردة. كمّل بكرة.</p>
             ) : (
-              <form action={checkInChallengeAction}>
+              <form action={checkInChallengeAction} className="cmt-composer" style={{ flexDirection: "column", alignItems: "stretch" }}>
                 <input type="hidden" name="challenge_id" value={challenge.id} />
+                <textarea className="input" name="note" rows={2} placeholder="عملت ايه النهاردة؟" />
                 <button className="btn btn--primary" type="submit">
-                  سجّل النهاردة
+                  تم
                 </button>
               </form>
             )}

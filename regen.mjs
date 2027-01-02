@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/plan/03b88973-7e45-431d-a664-015196451e1e',{waitUntil:'networkidle'});
+await Promise.all([p.waitForURL('**/ready',{timeout:20000}),p.locator('button',{hasText:'جهز خطتي'}).first().click().catch(()=>p.locator('button.wiz__go').first().click())]);
+await p.waitForLoadState('networkidle');
+console.log('after save ->',p.url());
+const rdy=await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));
+console.log('READY:', rdy.slice(0,300));
+await p.goto('http://localhost:3000/app/me/plan',{waitUntil:'networkidle'});
+await p.waitForTimeout(800);
+const days=await p.evaluate(()=>[...document.querySelectorAll('.me-plan__day')].slice(0,5).map(d=>d.innerText.replace(/\n/g,' | ')));
+console.log('DAYS',JSON.stringify(days,null,0));
+await p.screenshot({path:'/workspace/shots/m-plan2.png'});
+await b.close();

@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const id=fs.readFileSync('.tmp-project-id','utf8').trim();
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+const r=await p.goto('http://localhost:3000/admin/reviews/'+id,{waitUntil:'networkidle'});
+await p.waitForTimeout(800);
+console.log('status', r.status());
+console.log((await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(0,700));
+await p.screenshot({path:'/workspace/shots/adm-review-057.png', fullPage:true});
+await b.close();

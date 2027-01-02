@@ -29,6 +29,11 @@ type Props = {
   stageName: string;
   trackName: string;
   why: string | null;
+  /* a course uses the same picker: its own id field, action, labels and back link */
+  idName?: string;
+  action?: (formData: FormData) => Promise<void>;
+  kind?: "stage" | "course";
+  backHref?: string;
   dailyMinutes: number;
   sources: SourceOption[];
 };
@@ -61,6 +66,10 @@ export function SourcesPicker({
   stageName,
   trackName,
   why,
+  idName = "stageId",
+  action = chooseSourceAction,
+  kind = "stage",
+  backHref,
   dailyMinutes,
   sources,
 }: Props) {
@@ -86,14 +95,14 @@ export function SourcesPicker({
   return (
     <>
       <div className="page-head">
-        <h1 className="page-title">مصادر المرحلة {ar(stageOrd)}</h1>
-        <p className="page-sub">{`${trackName} · اختار مصدر تاني للمرحلة`}</p>
+        <h1 className="page-title">{kind === "course" ? "مصادر الكورس" : `مصادر المرحلة ${ar(stageOrd)}`}</h1>
+        <p className="page-sub">{`${trackName} · ${kind === "course" ? "اختار مصدر تاني للكورس" : "اختار مصدر تاني للمرحلة"}`}</p>
       </div>
 
       <div className="trk">
         <div className="trk__side">
           <section className="trk-card trk-card--teal">
-            <h2 className="trk-card__label">{`المرحلة ${ar(stageOrd)} محتاجة`}</h2>
+            <h2 className="trk-card__label">{kind === "course" ? "الكورس محتاج" : `المرحلة ${ar(stageOrd)} محتاجة`}</h2>
             {why ? <p className="trk-card__body">{why}</p> : null}
           </section>
 
@@ -107,7 +116,9 @@ export function SourcesPicker({
           {arabicCount <= 1 ? (
             <section className="trk-card trk-card--dashed">
               <p className="trk-card__body">
-                المرحلة دي ملاقاش مصدر عربي كامل غير واحد. لو مش عاجبك أي مصدر، اقترح واحد وحدده.
+                {kind === "course"
+                  ? "الكورس ده ملاقاش مصدر عربي كامل غير واحد. لو مش عاجبك أي مصدر، اقترح واحد وحدده."
+                  : "المرحلة دي ملاقاش مصدر عربي كامل غير واحد. لو مش عاجبك أي مصدر، اقترح واحد وحدده."}
               </p>
             </section>
           ) : null}
@@ -128,13 +139,13 @@ export function SourcesPicker({
               ))}
             </div>
             <span className="srcs__count">
-              {countAr(sources.length, nouns.source)} للمرحلة ·{" "}
+              {countAr(sources.length, nouns.source)} {kind === "course" ? "للكورس" : "للمرحلة"} ·{" "}
               {ar(freeCount)} مجانية
             </span>
           </div>
 
-          <form action={chooseSourceAction} className="srcs__list">
-            <input type="hidden" name="stageId" value={stageId} />
+          <form action={action} className="srcs__list">
+            <input type="hidden" name={idName} value={stageId} />
             <input type="hidden" name="sourceId" value={picked} />
 
             {visible.length === 0 ? (
@@ -232,7 +243,7 @@ export function SourcesPicker({
                         )}
                         <Link
                           className="btn btn--sm"
-                          href={`/app/stage/${stageId}/inside?source=${source.sourceId}`}
+                          href={kind === "course" ? `/app/course/${stageId}/sources` : `/app/stage/${stageId}/inside?source=${source.sourceId}`}
                         >
                           شوف إيه اللي جواه
                         </Link>
@@ -254,7 +265,7 @@ export function SourcesPicker({
               كمّل بالمصدر دا
             </button>
             <p className="quiz-back">
-              <Link href={`/app/stage/${stageId}`}>رجوع للمرحلة</Link>
+              <Link href={backHref ?? `/app/stage/${stageId}`}>{kind === "course" ? "رجوع للكورس" : "رجوع للمرحلة"}</Link>
             </p>
           </form>
         </div>

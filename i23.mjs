@@ -1,0 +1,35 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const ids = JSON.parse(fs.readFileSync('/workspace/shots/ids.json','utf8'));
+const B='http://localhost:3316';
+const SB=process.env.SB,K=process.env.K,TOK=process.env.TOK;
+const rest=(p,m,b)=>fetch(`${SB}/rest/v1/${p}`,{method:m,headers:{apikey:K,Authorization:`Bearer ${TOK}`,'Content-Type':'application/json',Prefer:'return=representation'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const STAGE=ids.stage;
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+const txt=async()=>(await p.innerText('body')).replace(/\s+/g,' ');
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('form:has(input[name="password"]) button[type="submit"]'); await p.waitForTimeout(5000);
+// 1) the admin types the three ideas (test content, cleared at the end)
+await p.goto(B+`/admin/stage/${STAGE}`,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1800);
+const fill=async(i,title,req,steps)=>{await p.fill(`input[name="idea${i}_title"]`,title);await p.fill(`textarea[name="idea${i}_requirement"]`,req);await p.fill(`textarea[name="idea${i}_steps"]`,steps);};
+await fill(1,'تنضيف شيت المبيعات','نظّف الشيت من التكرارات والخلايا الفاضية','شيل التكرارات\nاملأ الخلايا الفاضية');
+await fill(2,'Pivot لأعلى ٥ منتجات','اعمل Pivot Table يجاوب على سؤال واحد','اختار السؤال\nاعمل الجدول');
+await fill(3,'رسمة للمبيعات','ارسم رسمة بتوضح المبيعات على الشهور','حضّر البيانات\nاعمل الرسمة');
+await p.click('form:has(input[name="idea1_title"]) button[type="submit"]'); await p.waitForTimeout(3500);
+console.log('IDEAS in db:', JSON.stringify(await rest(`stages?id=eq.${STAGE}&select=project_ideas`,'GET')).slice(0,220));
+// 2) the student screen
+await p.goto(B+`/app/stage/${STAGE}/submit`,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200);
+console.log('ideas visible:', (await txt()).includes('Pivot لأعلى ٥ منتجات'), '| top brief box gone:', !(await txt()).includes('المطلوب منك'));
+await p.click('text=Pivot لأعلى ٥ منتجات'); await p.waitForTimeout(900);
+await p.screenshot({path:'/workspace/shots/i23-open.png',fullPage:true});
+console.log('opened shows requirement:', (await txt()).includes('اعمل Pivot Table يجاوب على سؤال واحد'), '| steps:', (await txt()).includes('اختار السؤال'));
+await p.click('text=اختار المشروع ده'); await p.waitForTimeout(3500);
+console.log('choice row:', JSON.stringify(await rest(`project_choices?stage_id=eq.${STAGE}&select=user_id,idea_index`,'GET')));
+await p.goto(B+`/app/stage/${STAGE}/submit`,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200);
+console.log('after reload chosen text:', (await txt()).includes('اخترت دي'), '| dark card present:', await p.locator('.lng-panel--chosen').count());
+await p.screenshot({path:'/workspace/shots/i23-chosen-reload.png',fullPage:true});
+await b.close();

@@ -1,0 +1,30 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3321';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+const txt=async()=>(await p.innerText('body')).replace(/\s+/g,' ');
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('form:has(input[name="password"]) button[type="submit"]'); await p.waitForTimeout(5000);
+await p.goto(B+'/admin/community',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2000);
+console.log('admin page:', (await txt()).slice(60,300));
+await p.screenshot({path:'/workspace/shots/i25-admin.png',fullPage:true});
+// publish a test official challenge + group
+await p.fill('#ch-title','تحدي تجربة');
+await p.fill('#ch-task','اقرا ٢٠ دقيقة');
+await p.click('form:has(#ch-title) button[type="submit"]'); await p.waitForTimeout(3500);
+console.log('after challenge:', p.url(), '| notice', (await txt()).includes('التحدي الرسمي اتنشر'));
+await p.fill('#gr-name','مجموعة تجربة');
+await p.fill('#gr-about','تجربة');
+await p.click('form:has(#gr-name) button[type="submit"]'); await p.waitForTimeout(3500);
+console.log('after group:', p.url(), '| notice', (await txt()).includes('المجموعة الرسمية اتنشرت'));
+await p.screenshot({path:'/workspace/shots/i25-admin-after.png',fullPage:true});
+// the student sees them
+await p.goto(B+'/app/community',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+const t=await txt();
+console.log('student sees challenge:', t.includes('تحدي تجربة'), '| group:', t.includes('مجموعة تجربة'), '| official badge:', t.includes('رسمي'));
+await p.screenshot({path:'/workspace/shots/i25-student.png',fullPage:true});
+await b.close();

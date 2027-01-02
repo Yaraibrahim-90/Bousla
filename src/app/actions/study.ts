@@ -82,12 +82,26 @@ async function generateTasksForStage(
     .eq("stage_id", stageId)
     .eq("status", "todo");
 
+  const doneMinutes = done.reduce((sum, task) => sum + (task.minutes ?? 0), 0);
+  /* a day she already used stays used: the recut starts on the next free date */
+  const todayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+  const lastDoneDate = done
+    .map((task) => task.scheduled_for)
+    .filter((key): key is string => Boolean(key))
+    .sort()
+    .slice(-1)[0];
+  let startDate = new Date();
+  if (lastDoneDate && lastDoneDate >= todayIso) {
+    startDate = new Date(`${lastDoneDate}T00:00:00`);
+    startDate.setDate(startDate.getDate() + 1);
+  }
   const plan = buildPlan({
     parts,
     dailyMinutes: profile?.daily_minutes ?? 30,
     daysPerWeek: profile?.days_per_week ?? 5,
-    startDate: new Date(),
+    startDate,
     firstDayIndex,
+    startOffsetMinutes: doneMinutes,
   });
 
   if (!plan.length) return;
@@ -214,7 +228,19 @@ export async function saveTimeAction(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase.from("profiles").update({ daily_minutes: minutes, days_per_week: days }).eq("id", user.id);
+  /* the weekdays she keeps on, so the same ones come back next time she opens «جهز وقتك» */
+  const studyDays = String(formData.get("study_days") ?? "")
+    .split(",")
+    .map((value) => Number(value))
+    .filter((value) => Number.isInteger(value) && value >= 0 && value <= 6);
+  await supabase
+    .from("profiles")
+    .update({
+      daily_minutes: minutes,
+      days_per_week: days,
+      study_days: studyDays.length ? studyDays : null,
+    })
+    .eq("id", user.id);
 
   const profile = await getProfile(supabase, user.id);
   const { data: progress } = await supabase
@@ -268,30 +294,8 @@ export async function completeTaskAction(_prev: ActionResult, formData: FormData
   if (!task) return { error: "الدرس مش موجود." };
   if (task.status === "done") redirect("/app");
 
-  const questions = await getQuizQuestions(supabase, task.stage_id);
-  const answers: Record<string, number> = {};
-  for (const [key, value] of formData.entries()) {
-    if (key.startsWith("q_") && typeof value === "string") answers[key.slice(2)] = Number(value);
-  }
-
-  let score: number | null = null;
-  if (questions.length > 0) {
-    // graded on the server so the correct answers never reach the browser
-    const graded = await supabase.rpc("grade_stage_quiz", {
-      p_stage_id: task.stage_id,
-      p_answers: answers,
-    });
-    if (!graded.error && typeof graded.data === "number") {
-      score = graded.data;
-    } else {
-      let correct = 0;
-      for (const q of questions) {
-        const answer = formData.get(`q_${q.id}`);
-        if (answer !== null && Number(answer) === q.correct_index) correct += 1;
-      }
-      score = Math.round((correct / questions.length) * 100);
-    }
-  }
+  /* the stage quiz is its own screen now: finishing a part only records the part */
+  const score: number | null = null;
 
   let proofPath: string | null = null;
   const file = formData.get("proof");
@@ -331,7 +335,19 @@ export async function completeTaskAction(_prev: ActionResult, formData: FormData
   }
 
   revalidatePath("/app");
-  redirect("/app?done=1");
+
+  /* next part in the same stage, so a finished part moves to the next one instead of
+     dropping her on the stage quiz while parts are still open */
+  const { data: siblings } = await supabase
+    .from("day_tasks")
+    .select("id, day_index, status")
+    .eq("enrollment_id", task.enrollment_id)
+    .eq("stage_id", task.stage_id)
+    .order("day_index", { ascending: true });
+  const next = ((siblings as { id: string; status: string }[] | null) ?? []).find(
+    (row) => row.id !== task.id && row.status !== "done",
+  );
+  redirect(next ? `/app/day/${next.id}` : "/app?done=1");
 }
 
 /** submit the stage project into `projects` with status pending */

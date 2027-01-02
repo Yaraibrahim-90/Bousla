@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-export async function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -58,17 +58,21 @@ export async function middleware(request: NextRequest) {
     if (!request.cookies.get("bsl_s")) {
       response.cookies.set("bsl_s", sessionId, { sameSite: "lax", path: "/" });
     }
-    try {
-      await supabase.from("page_views").insert({
-        visitor_id: visitorId,
-        session_id: sessionId,
-        user_id: user?.id ?? null,
-        path,
-        referrer: request.headers.get("referer"),
-      });
-    } catch {
-      // tracking must never break a page
-    }
+    /* the row is written after the response goes out: tracking must never make a page wait */
+    event.waitUntil(
+      Promise.resolve(
+        supabase.from("page_views").insert({
+          visitor_id: visitorId,
+          session_id: sessionId,
+          user_id: user?.id ?? null,
+          path,
+          referrer: request.headers.get("referer"),
+        }),
+      ).then(
+        () => undefined,
+        () => undefined,
+      ),
+    );
   }
 
   return response;

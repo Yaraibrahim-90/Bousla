@@ -9,7 +9,12 @@ import { buildPlan } from "@/lib/plan";
 type Part = { id: string; ord: number; title: string; minutes: number | null };
 
 type Props = {
+  /* the thing being timed: a stage or a course */
   stageId: string;
+  idName?: string;
+  action?: (formData: FormData) => Promise<void>;
+  backHref?: string;
+  subject?: "stage" | "course";
   stageOrd: number;
   stageName: string;
   trackName: string;
@@ -17,6 +22,7 @@ type Props = {
   stageMinutes?: number;
   initialMinutes: number;
   initialDays: number;
+  initialPicked?: number[];
   parts: Part[];
 };
 
@@ -29,6 +35,10 @@ const MINUTE_OPTIONS = [
 
 export function TimePlan({
   stageId,
+  idName = "stageId",
+  action = saveTimeAction,
+  backHref,
+  subject = "stage",
   stageOrd,
   stageName,
   trackName,
@@ -36,16 +46,28 @@ export function TimePlan({
   stageMinutes = 0,
   initialMinutes,
   initialDays,
+  initialPicked,
   parts,
 }: Props) {
   const [minutes, setMinutes] = useState(
     MINUTE_OPTIONS.some((option) => option.value === initialMinutes) ? initialMinutes : 30,
   );
-  const [days, setDays] = useState(initialDays || 5);
+  /* the weekdays she keeps on, as she saved them last time; every weekday on for a first visit */
+  const [picked, setPicked] = useState<number[]>(
+    initialPicked && initialPicked.length ? initialPicked : WEEK_ORDER,
+  );
+  /* the plan paces by how many days she keeps on */
+  const days = Math.max(1, picked.length);
+  const toggleDay = (weekday: number) =>
+    setPicked((current) =>
+      current.includes(weekday) ? current.filter((d) => d !== weekday) : [...current, weekday],
+    );
 
   const totalPartMinutes =
     parts.reduce((sum, part) => sum + (part.minutes ?? 0), 0) || stageMinutes;
-  const weeks = totalPartMinutes && minutes ? Math.ceil(totalPartMinutes / (minutes * 7)) : 0;
+  /* the stage takes as many study days as the material needs, then as many weeks as her chosen days allow */
+  const studyDays = totalPartMinutes && minutes ? Math.ceil(totalPartMinutes / minutes) : 0;
+  const weeks = studyDays && days ? Math.ceil(studyDays / days) : 0;
 
   const plan = useMemo(
     () => buildPlan({ parts, dailyMinutes: minutes, daysPerWeek: days, startDate: new Date() }),
@@ -59,21 +81,21 @@ export function TimePlan({
           <img src="/icons/logo-mascot.png" width={22} height={27} alt="" />
           بوصلـة
         </Link>
-        <div className="wiz__steps">
-          <span className="wiz__step is-done">١ بياناتك ✓</span>
-          <span className="wiz__step is-done">٢ مجالك ✓</span>
-          <span className="wiz__step is-on">٣ وقتك</span>
-        </div>
       </header>
 
       <div className="wiz__body">
         <h1 className="wiz__title">وقتك في اليوم قد إيه؟</h1>
-        <p className="wiz__sub">على أساسه بنقسم المرحلة لدروس. تقدر تغيّره أي وقت.</p>
+        <p className="wiz__sub">
+          {subject === "course"
+            ? "على أساسه بنقسم الكورس لأيام. تقدر تغيّره أي وقت."
+            : "على أساسه بنقسم المرحلة لدروس. تقدر تغيّره أي وقت."}
+        </p>
 
-        <form action={saveTimeAction} className="wiz__form">
-          <input type="hidden" name="stageId" value={stageId} />
+        <form action={action} className="wiz__form">
+          <input type="hidden" name={idName} value={stageId} />
           <input type="hidden" name="minutes" value={minutes} />
           <input type="hidden" name="days" value={days} />
+          <input type="hidden" name="study_days" value={picked.join(",")} />
 
           <div className="wiz__opts">
             {MINUTE_OPTIONS.map((option) => (
@@ -96,8 +118,8 @@ export function TimePlan({
                 <button
                   key={letter}
                   type="button"
-                  className={`wiz-day${studyDaysFor(days).includes(WEEK_ORDER[index]) ? " is-on" : ""}`}
-                  onClick={() => setDays(index + 1)}
+                  className={`wiz-day${picked.includes(WEEK_ORDER[index]) ? " is-on" : ""}`}
+                  onClick={() => toggleDay(WEEK_ORDER[index])}
                   aria-label={countAr(index + 1, nouns.day)}
                 >
                   {letter}
@@ -108,12 +130,12 @@ export function TimePlan({
 
           {weeks > 0 ? (
             <p className="wiz__summary">
-              {`${countAr(minutes, nouns.minute)} × ${countAr(7, nouns.day)}، المرحلة بتاخد حوالي ${countAr(weeks, nouns.week)}.`}
+              {`${countAr(minutes, nouns.minute)} × ${countAr(days, nouns.day)}، ${subject === "course" ? "الكورس" : "المرحلة"} بياخد حوالي ${countAr(weeks, nouns.week)}.`}
             </p>
           ) : null}
 
           <footer className="wiz__foot">
-            <Link className="wiz__back" href={`/app/stage/${stageId}`}>
+            <Link className="wiz__back" href={backHref ?? `/app/stage/${stageId}`}>
               رجوع
             </Link>
             <button type="submit" className="btn btn--primary wiz__go">

@@ -1,19 +1,16 @@
 import Link from "next/link";
 import { PlanList } from "@/components/PlanList";
 import {
-  getActiveEnrollment,
-  getProfile,
   getStages,
   getStageProgress,
   getStageTasks,
-  getStreak,
   getTrackById,
   getTrackStats,
   getEnrollments,
   getTracks,
-  requireUser,
 } from "@/lib/data";
-import { ar, countAr, nouns, shortDateLabel, weekdayName } from "@/lib/format";
+import { getShell } from "@/lib/shell";
+import { PROJECT_STATUS_LABEL, ar, countAr, nouns, shortDateLabel, weekdayName } from "@/lib/format";
 import { switchTrackAction } from "@/app/actions/study";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -25,12 +22,55 @@ function realTitle(title: string, ord: number): string {
   return CLOCK_TITLE.test(title) ? `الجزء ${ar(ord)}` : title;
 }
 
-export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
+export async function MeView({
+  tab,
+  enrollmentId,
+  extra,
+}: {
+  tab: "my" | "marahil" | "taqadum" | "plan" | "progress" | "courses";
+  enrollmentId?: string;
+  extra?: React.ReactNode;
+}) {
   const active = tab;
 
-  const { supabase, user } = await requireUser();
-  const profile = await getProfile(supabase, user.id);
-  const enrollment = await getActiveEnrollment(supabase, user.id);
+  /* كورساتي only needs the header and the tabs: no shell, no enrollment, no plan data */
+  if (active === "courses") {
+    return (
+      <div className="page">
+        <div className="page-head">
+          <h1 className="page-title">مساري</h1>
+          <p className="page-sub">كورساتي</p>
+        </div>
+        <div className="me-tabs">
+          <div className="me-tabs__switcher">
+            <Link className="pill" href="/app/me">
+              تقدّمي
+            </Link>
+            <Link className="pill" href="/app/me/plan">
+              الخطة
+            </Link>
+            <span className="pill pill--on">كورساتي</span>
+          </div>
+          <div className="me-tabs__tracks">
+            <Link className="pill pill--dashed" href="/onboarding/known">
+              + مسار جديد
+            </Link>
+          </div>
+        </div>
+        {extra ? <div style={{ marginTop: 14 }}>{extra}</div> : null}
+      </div>
+    );
+  }
+
+  const { supabase, user, shell } = await getShell();
+  const profile = shell.profile;
+  const activeEnrollment = shell.enrollment;
+  let enrollment = activeEnrollment;
+  if (enrollmentId) {
+    const mine = await getEnrollments(supabase, user.id);
+    const picked = mine.find((row) => row.id === enrollmentId);
+    if (picked) enrollment = picked as typeof activeEnrollment;
+  }
 
   if (!enrollment) {
     return (
@@ -50,19 +90,70 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
     );
   }
 
-  const track = await getTrackById(supabase, enrollment.track_id);
-  const stages = await getStages(supabase, enrollment.track_id);
-  const progress = await getStageProgress(supabase, enrollment.id);
+  const [track, allTracks, myEnrollments, myProjectRes] = await Promise.all([
+    getTrackById(supabase, enrollment.track_id),
+    getTracks(supabase),
+    getEnrollments(supabase, user.id),
+    supabase
+      .from("projects")
+      .select("id, stage_id, status, submitted_at, note")
+      .eq("user_id", user.id)
+      .order("submitted_at", { ascending: false }),
+  ]);
+  const stages = shell.stages;
+  const progress = shell.progress;
+  const streak = shell.streak;
   const stats = track ? await getTrackStats(supabase, track.id) : { stageCount: stages.length, sourceCount: 0, minutes: 0 };
-  const streak = await getStreak(supabase, enrollment.id);
-  const allTracks = await getTracks(supabase);
-  const myEnrollments = await getEnrollments(supabase, user.id);
+  const { data: myProjectRows } = myProjectRes;
+  const myProjects = (myProjectRows ?? []) as {
+    id: string;
+    stage_id: string;
+    status: "pending" | "approved" | "rejected";
+    submitted_at: string;
+    note: string | null;
+  }[];
+  const stageNameById = new Map(stages.map((row) => [row.id, row.name_ar]));
 
-  const { data: taskRows } = await supabase
-    .from("day_tasks")
-    .select("id,stage_id,status,minutes,done_at,title_ar,day_index,scheduled_for")
-    .eq("enrollment_id", enrollment.id)
-    .order("day_index", { ascending: true });
+  const trackBoxes: { id: string; name: string; done: number; stages: number; pct: number; current: string | null }[] = [];
+  /* one round trip per track, all of them at once, instead of two per track one after another */
+  const boxData = await Promise.all(
+    myEnrollments.map(async (row) => {
+      if (!row.track) return null;
+      const [rowStages, rowProgress] = await Promise.all([
+        row.track_id === enrollment.track_id ? Promise.resolve(stages) : getStages(supabase, row.track_id),
+        row.id === enrollment.id ? Promise.resolve(progress) : getStageProgress(supabase, row.id),
+      ]);
+      return { row, name: row.track.name_ar, rowStages, rowProgress };
+    }),
+  );
+  for (const entry of boxData) {
+    if (!entry) continue;
+    const { row, name, rowStages, rowProgress } = entry;
+    const doneCount = rowProgress.filter((p) => p.status === "done").length;
+    const currentStage = rowStages.find((stage) => stage.id === row.current_stage_id) ?? rowStages[0] ?? null;
+    trackBoxes.push({
+      id: row.id,
+      name,
+      done: doneCount,
+      stages: rowStages.length,
+      pct: rowStages.length ? Math.round((doneCount / rowStages.length) * 100) : 0,
+      current: currentStage ? `المرحلة اللي عليك: ${currentStage.name_ar}` : null,
+    });
+  }
+
+  const [taskRes, resultRes, projectRes] = await Promise.all([
+    supabase
+      .from("day_tasks")
+      .select("id,stage_id,status,minutes,done_at,title_ar,day_index,scheduled_for")
+      .eq("enrollment_id", enrollment.id)
+      .order("day_index", { ascending: true }),
+    supabase
+      .from("task_results")
+      .select("id,day_task_id,correct,total,created_at")
+      .order("created_at", { ascending: false }),
+    supabase.from("projects").select("id,stage_id,status,submitted_at").eq("user_id", user.id),
+  ]);
+  const { data: taskRows } = taskRes;
   const tasks = (taskRows ?? []) as {
     id: string;
     stage_id: string;
@@ -76,18 +167,12 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
   const doneTasks = tasks.filter((t) => t.status === "done");
   const doneMinutes = doneTasks.reduce((sum, t) => sum + (t.minutes ?? 0), 0);
 
-  const { data: resultRows } = await supabase
-    .from("task_results")
-    .select("id,day_task_id,correct,total,created_at")
-    .order("created_at", { ascending: false });
+  const { data: resultRows } = resultRes;
   const results = (resultRows ?? []) as { id: string; day_task_id: string; correct: number | null; total: number | null; created_at: string }[];
   const answered = results.reduce((sum, r) => sum + (r.total ?? 0), 0);
   const correct = results.reduce((sum, r) => sum + (r.correct ?? 0), 0);
 
-  const { data: projectRows } = await supabase
-    .from("projects")
-    .select("id,stage_id,status,submitted_at")
-    .eq("user_id", user.id);
+  const { data: projectRows } = projectRes;
   const projects = (projectRows ?? []) as { id: string; stage_id: string; status: string; submitted_at: string | null }[];
 
   const doneStages = progress.filter((p) => p.status === "done").length;
@@ -136,11 +221,68 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
         tasks: dayTasks,
       };
     });
+  /* مساري: everything the student is studying in one list — tracks and courses together */
+  let courseBoxes: {
+    id: string;
+    title: string;
+    days: number;
+    done: number;
+    pct: number;
+    minutes: number;
+    href: string;
+    current: string | null;
+  }[] = [];
+  if (active === "taqadum") {
+    const { data: enrollRows } = await supabase
+      .from("course_enrollments")
+      .select("id, course_id, courses(id, title_ar)")
+      .eq("user_id", user.id);
+    const rows = ((enrollRows ?? []) as unknown) as {
+      id: string;
+      course_id: string;
+      courses: { id: string; title_ar: string } | null;
+    }[];
+    const ids = rows.map((row) => row.id);
+    const { data: taskRows } = ids.length
+      ? await supabase
+          .from("course_tasks")
+          .select("course_enrollment_id, status, minutes, day_index, title_ar")
+          .eq("course_enrollment_id", ids[0])
+          .in("course_enrollment_id", ids)
+          .order("day_index", { ascending: true })
+      : { data: [] as { course_enrollment_id: string; status: string; minutes: number | null; day_index: number; title_ar: string | null }[] };
+    const courseTasks = ((taskRows ?? []) as unknown) as {
+      course_enrollment_id: string;
+      status: string;
+      minutes: number | null;
+      day_index: number;
+      title_ar: string | null;
+    }[];
+    courseBoxes = rows.map((row) => {
+      const mine = courseTasks.filter((task) => task.course_enrollment_id === row.id);
+      const done = mine.filter((task) => task.status === "done").length;
+      const nextDay = mine.find((task) => task.status !== "done") ?? null;
+      return {
+        id: row.course_id,
+        title: row.courses?.title_ar ?? "كورس",
+        days: mine.length,
+        done,
+        pct: mine.length ? Math.round((done / mine.length) * 100) : 0,
+        minutes: mine.reduce((sum, task) => sum + (task.minutes ?? 0), 0),
+        href: `/app/me/course/${row.course_id}`,
+        current: nextDay ? `يوم ${ar(nextDay.day_index)}${nextDay.title_ar ? ` · ${ar(nextDay.title_ar)}` : ""}` : null,
+      };
+    });
+  }
+
+  const planPct = tasks.length ? Math.round((doneTasks.length / tasks.length) * 100) : 0;
+  const lastPlanKey = planDays.length ? planDays[planDays.length - 1].key : null;
+
   const sub =
     active === "plan"
       ? `${track?.name_ar ?? ""} · الخطة`
       : active === "taqadum"
-      ? `${track?.name_ar ?? ""} · تقدُّمي`
+      ? `${track?.name_ar ?? ""} · تقدّمي`
       : [track?.name_ar, countAr(stats.stageCount, nouns.stage), countAr(Math.round(stats.minutes / 60), nouns.hour)]
           .filter(Boolean)
           .join(" · ");
@@ -154,38 +296,24 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
 
       <div className="me-tabs">
         <div className="me-tabs__switcher">
-          <Link className={`pill${active === "marahil" ? " pill--on" : ""}`} href="/app/me/index">
-            المراحل
-          </Link>
           <Link className={`pill${active === "taqadum" ? " pill--on" : ""}`} href="/app/me">
-            تقديمي
+            تقدّمي
+          </Link>
+          <Link className={`pill${active === "plan" ? " pill--on" : ""}`} href="/app/me/plan">
+            الخطة
+          </Link>
+          <Link className="pill" href="/app/me/courses">
+            كورساتي
           </Link>
         </div>
         <div className="me-tabs__tracks">
-          <span className="pill pill--on">{track?.name_ar ?? "مسارك"}</span>
-          {otherTracks.slice(0, 2).map((t) => (
-            <Link key={t.id} className="pill" href={`/app/track?track=${t.slug}`}>
-              {t.name_ar}
-            </Link>
-          ))}
-          {myEnrollments
-            .filter((row) => row.id !== enrollment.id && row.track)
-            .map((row) => (
-              <form action={switchTrackAction} key={row.id} className="me-switch">
-                <input type="hidden" name="enrollmentId" value={row.id} />
-                <button type="submit" className="pill">
-                  {`حوّل لـ ${row.track?.name_ar ?? ""}`}
-                </button>
-              </form>
-            ))}
-          <Link className="pill" href="/app/me/projects">
-            مشاريعي
-          </Link>
           <Link className="pill pill--dashed" href="/onboarding/known">
             + مسار جديد
           </Link>
         </div>
       </div>
+
+      {extra ? <div style={{ marginTop: 14 }}>{extra}</div> : null}
 
       {active === "marahil" ? (
         <div className="trk">
@@ -231,11 +359,6 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
                   <b>{stageDays ? countAr(stageDays, nouns.day) : "—"}</b>
                 </div>
               </div>
-              {currentStage ? (
-                <Link className="btn btn--block trk-time__btn" href={`/plan/${currentStage.id}`}>
-                  عدل وقتك
-                </Link>
-              ) : null}
             </section>
           </div>
 
@@ -331,7 +454,7 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
             <p className="me-empty">لسه مفيش خطة. اختار وقتك من صفحة المرحلة، والخطة هتظهر هنا يوم بيوم.</p>
           )}
         </div>
-      ) : (
+      ) : active === "progress" ? (
         <div className="trk">
           <div className="trk__side">
             <section className="trk-card trk-card--teal">
@@ -442,7 +565,72 @@ export async function MeView({ tab }: { tab: "marahil" | "taqadum" | "plan" }) {
                 <p className="me-empty">مفيش نشاط لسه. ابدأ درس من «النهاردة» وهتلاقيه هنا.</p>
               )}
             </section>
+
+            <section className="me-card">
+              <div className="me-card__head">
+                <h2 className="me-card__title">مشاريعي</h2>
+                <span className="pill pill--sm">{`${ar(myProjects.length)}`}</span>
+              </div>
+              {myProjects.length ? (
+                <>
+                  {myProjects.slice(0, 3).map((project) => (
+                    <div className="me-feed__row" key={project.id}>
+                      <span className="me-feed__title">{stageNameById.get(project.stage_id) ?? "مشروع مرحلة"}</span>
+                      <span className={`pill pill--sm${project.status === "approved" ? " pill--teal" : project.status === "rejected" ? " pill--peach" : ""}`}>
+                        {PROJECT_STATUS_LABEL[project.status]}
+                      </span>
+                    </div>
+                  ))}
+                  <Link className="btn btn--sm" style={{ marginTop: 8 }} href={`/app/me/projects?track=${enrollment?.track_id ?? ""}`}>
+                    كل مشاريع المسار
+                  </Link>
+                </>
+              ) : (
+                <p className="me-empty">مفيش مشاريع في المسار ده لسه.</p>
+              )}
+            </section>
           </div>
+        </div>
+      ) : (
+        <div className="me-cards">
+          {trackBoxes.map((box) => (
+            <Link key={box.id} href={`/app/me/track/${box.id}`} className="trk-card" style={{ textDecoration: "none", color: "inherit" }}>
+              <div className="me-card__head">
+                <h2 className="me-card__title">{box.name}</h2>
+                <span className="pill pill--sm">{box.stages ? `${ar(box.done)} من ${ar(box.stages)}` : "لسه"}</span>
+              </div>
+              {box.pct ? (
+                <div className="trk-progress">
+                  <span style={{ width: `${box.pct}%` }} />
+                </div>
+              ) : null}
+              <p className="me-empty" style={{ marginTop: 8 }}>{box.current ?? "اختار مرحلتك وابدأ"}</p>
+              <span className="btn btn--primary btn--sm card-go">تقدّمي</span>
+            </Link>
+          ))}
+          {courseBoxes.map((box) => (
+            <Link key={box.id} href={box.href} className="trk-card" style={{ textDecoration: "none", color: "inherit" }}>
+              <div className="me-card__head">
+                <h2 className="me-card__title">{box.title}</h2>
+                <span className="pill pill--sm">
+                  {box.days ? `${ar(box.done)} من ${countAr(box.days, nouns.part)}` : "لسه"}
+                </span>
+              </div>
+              {box.pct ? (
+                <div className="trk-progress">
+                  <span style={{ width: `${box.pct}%` }} />
+                </div>
+              ) : null}
+              <p className="me-empty" style={{ marginTop: 8 }}>{box.current ?? "اختار مصدر الكورس وجهّز وقتك"}</p>
+              <span className="btn btn--primary btn--sm card-go">تقدّمي</span>
+            </Link>
+          ))}
+          {trackBoxes.length || courseBoxes.length ? null : (
+            <div className="empty-box">
+              <p className="empty-box__title">مفيش مسار لسه</p>
+              <p className="empty-box__body">اختار مسار وهتلاقيه هنا بتقدمك.</p>
+            </div>
+          )}
         </div>
       )}
     </div>

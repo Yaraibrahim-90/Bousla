@@ -1,0 +1,16 @@
+import { createClient } from "@supabase/supabase-js";
+import fs from "fs";
+const env = fs.readFileSync(".env.local","utf8");
+const g = k => (env.match(new RegExp("^"+k+"=(.*)$","m"))||[])[1]?.trim();
+const sb = createClient(g("NEXT_PUBLIC_SUPABASE_URL"), g("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
+await sb.auth.signInWithPassword({ email:"yara.ibr0405@gmail.com", password: fs.readFileSync(".qa-pass","utf8").trim() });
+const ch = await sb.from("challenges").select("id, title_ar, created_at").order("created_at", { ascending: false });
+console.log("challenges:", (ch.data??[]).map(c=>c.title_ar).join(" | "));
+const gr = await sb.from("groups").select("id, name_ar, created_at").order("created_at", { ascending: false });
+console.log("groups:", (gr.data??[]).map(c=>c.name_ar).join(" | "));
+const ck = await sb.from("challenge_checkins").select("id, challenge_id");
+console.log("checkins:", ck.data?.length);
+const gp = await sb.from("group_posts").select("id");
+console.log("group_posts:", gp.data?.length);
+const pr = await sb.from("profiles").select("*").limit(1);
+console.log("profile cols:", Object.keys(pr.data?.[0] ?? {}).join(","));

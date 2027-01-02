@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3320';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('form:has(input[name="password"]) button[type="submit"]'); await p.waitForTimeout(5000);
+await p.goto(B+'/admin/community',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+console.log('URL', p.url());
+console.log('TEXT', (await p.innerText('body')).replace(/\s+/g,' ').slice(0,600));
+console.log('ids', await p.$$eval('input,select,textarea,button', e=>e.map(x=>x.id||x.name||x.textContent?.slice(0,14))));
+await p.screenshot({path:'/workspace/shots/i25-debug.png',fullPage:true});
+await b.close();

@@ -1,0 +1,15 @@
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const SB='https://hyeihittxjbtrpzmyxvm.supabase.co', K='sb_publishable_xmxpvomBNx0rPmYsMoXLkA_D_rZt_T0';
+const tk = await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:'yara.ibr0405@gmail.com',password:pass})}).then(r=>r.json());
+const T=tk.access_token;
+const time=async(url,opt)=>{const t=Date.now(); const r=await fetch(url,opt); await r.text(); return {ms:Date.now()-t, code:r.status};};
+const runs=[];
+for (let i=0;i<8;i++) runs.push(await time(`${SB}/rest/v1/profiles?select=id&limit=1`,{headers:{apikey:K,Authorization:`Bearer ${T}`}}));
+console.log('rest tiny query ms:', JSON.stringify(runs.map(r=>r.ms)));
+const auth=[];
+for (let i=0;i<5;i++) auth.push(await time(`${SB}/auth/v1/user`,{headers:{apikey:K,Authorization:`Bearer ${T}`}}));
+console.log('auth/v1/user ms:', JSON.stringify(auth.map(r=>r.ms)), 'code', auth[0].code);
+const enr=[];
+for (let i=0;i<5;i++) enr.push(await time(`${SB}/rest/v1/enrollments?select=*&limit=1`,{headers:{apikey:K,Authorization:`Bearer ${T}`}}));
+console.log('enrollments ms:', JSON.stringify(enr.map(r=>r.ms)));

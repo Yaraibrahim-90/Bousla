@@ -1,0 +1,10 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+const env = fs.readFileSync('.env.local','utf8');
+const sb = createClient(env.match(/NEXT_PUBLIC_SUPABASE_URL=(.+)/)[1].trim(), env.match(/NEXT_PUBLIC_SUPABASE_ANON_KEY=(.+)/)[1].trim());
+await sb.auth.signInWithPassword({ email:'yara.ibr0405@gmail.com', password: fs.readFileSync('.qa-pass','utf8').trim() });
+const id = 'd9ea500c-f22c-464b-90ed-e85c67097459';
+const status = process.argv[2];
+const { error } = await sb.from('day_tasks').update({ status, done_at: status === 'done' ? new Date().toISOString() : null }).eq('id', id).select('id,status');
+const { data } = await sb.from('day_tasks').select('id,status,done_at').eq('id', id);
+console.log(status, error ? 'ERR '+error.message : 'ok', JSON.stringify(data));

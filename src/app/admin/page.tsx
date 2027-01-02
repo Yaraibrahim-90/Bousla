@@ -5,10 +5,23 @@ import { ar, countAr, nouns } from "@/lib/format";
 export default async function AdminOverviewPage() {
   const { supabase } = await requireAdmin();
 
-  const { data: enrollRows } = await supabase
-    .from("enrollments")
-    .select("id, user_id, track_id, current_stage_id, started_at")
-    .order("started_at", { ascending: false });
+  const [enrollRes, profileRes, trackRes, stageRes, taskRes, resultRes, projectRes] = await Promise.all([
+    supabase
+      .from("enrollments")
+      .select("id, user_id, track_id, current_stage_id, started_at")
+      .order("started_at", { ascending: false }),
+    supabase.from("profiles").select("id, name, email, role"),
+    supabase.from("tracks").select("id, name_ar"),
+    supabase.from("stages").select("id, ord, name_ar"),
+    supabase
+      .from("day_tasks")
+      .select("enrollment_id, status, done_at")
+      .order("done_at", { ascending: false })
+      .limit(1000),
+    supabase.from("task_results").select("id, correct, total"),
+    supabase.from("projects").select("id, status, stage_id, user_id, submitted_at"),
+  ]);
+  const { data: enrollRows } = enrollRes;
   const enrollments = (enrollRows ?? []) as {
     id: string;
     user_id: string;
@@ -17,28 +30,24 @@ export default async function AdminOverviewPage() {
     started_at: string | null;
   }[];
 
-  const { data: profileRows } = await supabase.from("profiles").select("id, name, email, role");
+  const { data: profileRows } = profileRes;
   const profiles = (profileRows ?? []) as { id: string; name: string | null; email: string | null; role: string }[];
 
-  const { data: trackRows } = await supabase.from("tracks").select("id, name_ar");
+  const { data: trackRows } = trackRes;
   const tracks = (trackRows ?? []) as { id: string; name_ar: string }[];
 
-  const { data: stageRows } = await supabase.from("stages").select("id, ord, name_ar");
+  const { data: stageRows } = stageRes;
   const stages = (stageRows ?? []) as { id: string; ord: number; name_ar: string }[];
 
-  const { data: taskRows } = await supabase
-    .from("day_tasks")
-    .select("enrollment_id, status, done_at")
-    .order("done_at", { ascending: false })
-    .limit(1000);
+  const { data: taskRows } = taskRes;
   const tasks = (taskRows ?? []) as { enrollment_id: string; status: string; done_at: string | null }[];
 
-  const { data: resultRows } = await supabase.from("task_results").select("id, correct, total");
+  const { data: resultRows } = resultRes;
   const results = (resultRows ?? []) as { id: string; correct: number | null; total: number | null }[];
   const answered = results.reduce((sum, r) => sum + (r.total ?? 0), 0);
   const correct = results.reduce((sum, r) => sum + (r.correct ?? 0), 0);
 
-  const { data: projectRows } = await supabase.from("projects").select("id, status, stage_id, user_id, submitted_at");
+  const { data: projectRows } = projectRes;
   const projects = (projectRows ?? []) as { id: string; status: string; stage_id: string; user_id: string; submitted_at: string | null }[];
 
   const students = profiles.filter((p) => p.role !== "admin");

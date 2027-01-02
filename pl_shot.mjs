@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:1110,height:697},deviceScaleFactor:1,storageState:'/workspace/bousla/.auth.json'});
+const p=await ctx.newPage();
+await p.goto('http://localhost:3000/app/day/176e06b2-6ee0-4e32-b7c8-3d014e0f881d',{waitUntil:'domcontentloaded',timeout:45000});
+await p.waitForTimeout(3000);
+await p.evaluate(()=>document.fonts.ready).catch(()=>{});
+await p.screenshot({path:'/workspace/shots/live-16-player-arabic.png'});
+console.log('ok',p.url());
+await b.close();

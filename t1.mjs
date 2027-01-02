@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/plan/03b88973-7e45-431d-a664-015196451e1e',{waitUntil:'networkidle'});
+await p.waitForTimeout(1200);
+console.log('URL',p.url());
+console.log('TXT',(await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '))).slice(0,300));
+await p.screenshot({path:'/workspace/shots/t-time-v2.png'});
+await b.close();

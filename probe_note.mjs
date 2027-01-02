@@ -1,0 +1,10 @@
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const SB='https://hyeihittxjbtrpzmyxvm.supabase.co', K='sb_publishable_xmxpvomBNx0rPmYsMoXLkA_D_rZt_T0';
+const tk = await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:'yara.ibr0405@gmail.com',password:pass})}).then(r=>r.json());
+const T=tk.access_token;
+const r = await fetch(`${SB}/rest/v1/challenge_checkins?select=note_ar&limit=1`,{headers:{apikey:K,Authorization:`Bearer ${T}`}});
+console.log('note_ar', r.status, (await r.text()).slice(0,200));
+const s = await fetch(`${SB}/auth/v1/settings`,{headers:{apikey:K}});
+const js = await s.json();
+console.log('signup enabled?', JSON.stringify(js).slice(0,200));

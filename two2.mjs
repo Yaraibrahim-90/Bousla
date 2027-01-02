@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3362', ST='03b88973-7e45-431d-a664-015196451e1e';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(4500);
+await p.goto(B+'/app/me/plan',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2000);
+await p.screenshot({path:'/workspace/shots/s-plan2.png', fullPage:true});
+console.log('plan ok', /عدّل الخطة/.test(await p.content()));
+await p.goto(B+'/app/me/courses',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2000);
+await p.screenshot({path:'/workspace/shots/s-mycourses.png', fullPage:true});
+console.log('courses ok');
+await b.close();

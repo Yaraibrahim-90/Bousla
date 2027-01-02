@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+const r=await p.goto('http://localhost:3000/app/me/plan',{waitUntil:'networkidle'});
+await p.waitForTimeout(900);
+console.log('status',r.status(),'url',p.url());
+const days=await p.evaluate(()=>[...document.querySelectorAll('.me-plan__day')].slice(0,3).map(d=>d.innerText.replace(/\n/g,' | ')));
+console.log('DAYS',JSON.stringify(days));
+await p.screenshot({path:'/workspace/shots/m-plan.png'});
+await b.close();

@@ -1,0 +1,30 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3327';
+const SB=process.env.SB,K=process.env.K,TOK=process.env.TOK;
+const rest=(p,m,b)=>fetch(`${SB}/rest/v1/${p}`,{method:m,headers:{apikey:K,Authorization:`Bearer ${TOK}`,'Content-Type':'application/json',Prefer:'return=representation'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+const txt=async()=>(await p.innerText('body')).replace(/\s+/g,' ');
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(5000);
+await p.goto(B+'/app/me/courses',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200);
+await p.fill('#mc-title','كورس يوتيوب تجربة');
+await p.fill('#mc-url','https://youtu.be/pCJ15nGFgVg');
+await p.click('form:has(#mc-title) button[type="submit"]'); await p.waitForTimeout(6000);
+console.log('import ->', p.url(), '|', (await txt()).slice(160, 420));
+const rows = await rest(`courses?select=id,title_ar,kind,course_sources(source_id,source:sources(title_ar,total_minutes))&title_ar=eq.${encodeURIComponent('كورس يوتيوب تجربة')}`,'GET');
+console.log('DB course:', JSON.stringify(rows));
+await p.screenshot({path:'/workspace/shots/i15-import.png',fullPage:true});
+const id = rows[0]?.id;
+if (id) {
+  await p.goto(B+'/app/course/'+id,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2000);
+  await p.click('text=ابدأ بالمصدر ده'); await p.waitForTimeout(4500);
+  const t = await txt();
+  console.log('plan days:', (t.match(/يوم [٠-٩]+/g)||[]).slice(0,5), '| head:', t.slice(150,330));
+  await p.screenshot({path:'/workspace/shots/i15-import-plan.png',fullPage:true});
+}
+await b.close();

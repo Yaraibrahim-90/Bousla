@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { saveStageDetailsAction } from "@/app/actions/admin";
+import { saveProjectIdeasAction, saveStageDetailsAction } from "@/app/actions/admin";
 import { getStageById, getStageSources, getTrackById, requireAdmin } from "@/lib/data";
 import { ar, countAr, minutesLabel, nouns } from "@/lib/format";
 
@@ -22,6 +22,8 @@ export default async function AdminStageDetailsPage({
   const { data: stageRows } = await supabase.from("stages").select("id").eq("track_id", stage.track_id);
   const stageCount = (stageRows ?? []).length;
   const criteria = Array.isArray(stage.project_criteria) ? stage.project_criteria : [];
+  const rawIdeas = (stage as unknown as { project_ideas?: unknown }).project_ideas;
+  const ideas = (Array.isArray(rawIdeas) ? rawIdeas : []) as { title: string; requirement?: string; steps: string[] }[];
   const sourcesMinutes = sources.reduce((sum, row) => sum + (row.source?.total_minutes ?? 0), 0);
 
   return (
@@ -132,6 +134,34 @@ export default async function AdminStageDetailsPage({
           <p className="me-empty">
             أسباب الرفض الجاهزة اللي في التصميم مش موجودة في الداتا، فمش هحط أسباب مش حقيقية. لو عايزتها محتاجة جدول صغير للأسباب.
           </p>
+        </section>
+
+        <section className="me-card">
+          <div className="me-card__head">
+            <h2 className="me-card__title">أفكار المشروع (٣ بالكتير)</h2>
+          </div>
+          <form action={saveProjectIdeasAction} className="stack">
+            <input type="hidden" name="stageId" value={stage.id} />
+            {[1, 2, 3].map((index) => {
+              const idea = ideas[index - 1];
+              return (
+                <div key={index} className="adm-row adm-row--tight" style={{ display: "block" }}>
+                  <label className="label">فكرة {ar(index)} — العنوان</label>
+                  <input className="input" name={`idea${index}_title`} defaultValue={idea?.title ?? ""} />
+                  <label className="label" style={{ marginTop: 6 }}>المطلوب منك في الفكرة دي</label>
+                  <textarea className="input" name={`idea${index}_requirement`} rows={2} defaultValue={idea?.requirement ?? ""} />
+                  <label className="label" style={{ marginTop: 6 }}>خطواتها (سطر لكل خطوة)</label>
+                  <textarea
+                    className="input"
+                    name={`idea${index}_steps`}
+                    rows={3}
+                    defaultValue={(idea?.steps ?? []).join("\n")}
+                  />
+                </div>
+              );
+            })}
+            <button className="btn btn--primary btn--sm" type="submit">احفظ الأفكار</button>
+          </form>
         </section>
 
       </div>

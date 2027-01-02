@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ storageState: '.auth.json', viewport: { width: 1110, height: 697 } });
+const p = await c.newPage();
+const r = await p.goto('http://localhost:3000/admin/tracks/32befd1e-9f91-43cc-ae99-3493f982a19b', { waitUntil: 'networkidle', timeout: 60000 });
+console.log('status', r.status(), 'url', p.url());
+const html = await p.content();
+console.log('has color input:', html.includes('name="color"'));
+console.log('has cover:', html.includes('name="cover_url"'));
+const m = html.match(/<h1[^>]*>([^<]*)</); console.log('h1:', m && m[1]);
+console.log('body head:', (await p.locator('body').innerText()).slice(0,200));
+await b.close();

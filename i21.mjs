@@ -1,0 +1,30 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const ids = JSON.parse(fs.readFileSync('/workspace/shots/ids.json','utf8'));
+const B='http://localhost:3323';
+const SB=process.env.SB,K=process.env.K,TOK=process.env.TOK;
+const rest=(p,m,b)=>fetch(`${SB}/rest/v1/${p}`,{method:m,headers:{apikey:K,Authorization:`Bearer ${TOK}`,'Content-Type':'application/json',Prefer:'return=representation'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('form:has(input[name="password"]) button[type="submit"]'); await p.waitForTimeout(5000);
+const url = B+'/plan/'+ids.stage;
+await p.goto(url,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+console.log('weekday buttons:', await p.locator('.wiz__days button, .wiz-day').count());
+await p.screenshot({path:'/workspace/shots/i21-before.png',fullPage:true});
+// turn Monday (index 1 in JS order) off
+const dayBtns = p.locator('.wiz__days button');
+const n = await dayBtns.count();
+console.log('found day buttons:', n);
+if (n >= 2) { await dayBtns.nth(1).click(); await p.waitForTimeout(500); }
+console.log('hidden study_days before save:', await p.locator('input[name="study_days"]').inputValue());
+await p.click('form:has(input[name="study_days"]) button[type="submit"]'); await p.waitForTimeout(5000);
+console.log('after save url:', p.url());
+console.log('db study_days:', JSON.stringify(await rest(`profiles?id=eq.3bdb13d6-19e7-46a9-8407-763d43b29a3c&select=study_days,days_per_week,daily_minutes`,'GET')));
+await p.goto(url,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+console.log('hidden after reload:', await p.locator('input[name="study_days"]').inputValue());
+await p.screenshot({path:'/workspace/shots/i21-after.png',fullPage:true});
+await b.close();

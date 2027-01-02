@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getProfile, getTodayBundle, requireUser, streakFrom } from "@/lib/data";
+import { getTodayBundle, streakFrom } from "@/lib/data";
+import { getShell } from "@/lib/shell";
 import { ar, countAr, dateLabel, minutesLabel, nouns, partLabel } from "@/lib/format";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -9,8 +10,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function TodayPage() {
-  const { supabase, user } = await requireUser();
-  const profile = await getProfile(supabase, user.id);
+  const { supabase, user, shell } = await getShell();
+  const profile = shell.profile;
   const bundle = await getTodayBundle(supabase, user.id, profile);
 
   if (!bundle) {

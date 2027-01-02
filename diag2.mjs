@@ -1,0 +1,15 @@
+import { createClient } from "@supabase/supabase-js";
+import fs from "fs";
+const env = fs.readFileSync(".env.local","utf8");
+const gk = k => (env.match(new RegExp("^"+k+"=(.*)$","m"))||[])[1]?.trim();
+const sb = createClient(gk("NEXT_PUBLIC_SUPABASE_URL"), gk("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
+await sb.auth.signInWithPassword({ email:"yara.ibr0405@gmail.com", password: fs.readFileSync('.qa-pass','utf8').trim() });
+const t = await sb.from("tracks").select("id, name_ar, is_published, field_id, sort");
+console.log("tracks:", JSON.stringify(t.data));
+const f = await sb.from("fields").select("id, name_ar, is_published");
+console.log("fields:", JSON.stringify(f.data));
+const s = await sb.from("stages").select("id, is_published", { count: "exact" });
+console.log("stages count:", s.count, "published:", (s.data??[]).filter(r=>r.is_published).length);
+const src = await sb.from("sources").select("id, is_free, type");
+const byFree = (src.data??[]).reduce((a,r)=>{a[String(r.is_free)]=(a[String(r.is_free)]||0)+1;return a;},{});
+console.log("sources free split:", JSON.stringify(byFree));

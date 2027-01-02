@@ -1,0 +1,14 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+const env=fs.readFileSync('.env.local','utf8');
+const get=k=>env.match(new RegExp('^'+k+'=(.*)$','m'))?.[1]?.trim();
+const su=createClient(get('NEXT_PUBLIC_SUPABASE_URL'),get('NEXT_PUBLIC_SUPABASE_ANON_KEY'));
+await su.auth.signInWithPassword({email:'yara.ibr0405@gmail.com',password:fs.readFileSync('.qa-pass','utf8').trim()});
+const id=fs.readFileSync('.tmp-project-id','utf8').trim();
+let r=await su.from('user_badges').delete().eq('project_id',id);
+console.log('badge delete', r.error? 'ERR '+r.error.message : 'ok');
+r=await su.from('projects').delete().eq('id',id);
+console.log('project delete', r.error? 'ERR '+r.error.message : 'ok');
+const {data:proj}=await su.from('projects').select('id');
+const {data:ub}=await su.from('user_badges').select('id');
+console.log('projects left', (proj||[]).length, 'badges left', (ub||[]).length);

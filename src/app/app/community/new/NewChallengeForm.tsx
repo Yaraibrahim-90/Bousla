@@ -22,6 +22,8 @@ export function NewChallengeForm({ tracks }: { tracks: Track[] }) {
   const [title, setTitle] = useState("");
   const [dailyTask, setDailyTask] = useState("");
   const [days, setDays] = useState(30);
+  const [customDays, setCustomDays] = useState(false);
+  const [customDaysValue, setCustomDaysValue] = useState(21);
   const [minutes, setMinutes] = useState(20);
   const [rules, setRules] = useState<string[]>([]);
   const startDay = now.getDate();
@@ -121,13 +123,42 @@ export function NewChallengeForm({ tracks }: { tracks: Track[] }) {
             <button
               key={value}
               type="button"
-              className={`adm-chip${days === value ? " adm-chip--on" : ""}`}
-              onClick={() => setDays(value)}
+              className={`adm-chip${!customDays && days === value ? " adm-chip--on" : ""}`}
+              onClick={() => {
+                setCustomDays(false);
+                setDays(value);
+              }}
             >
               {`${ar(value)} يوم`}
             </button>
           ))}
+          <button
+            type="button"
+            className={`adm-chip${customDays ? " adm-chip--on" : ""}`}
+            onClick={() => {
+              setCustomDays(true);
+              setDays(customDaysValue);
+            }}
+          >
+            مخصص
+          </button>
         </div>
+        {customDays ? (
+          <input
+            className="input"
+            type="number"
+            min={2}
+            max={120}
+            value={customDaysValue}
+            onChange={(event) => {
+              const next = Math.max(2, Math.min(120, Number(event.target.value) || 2));
+              setCustomDaysValue(next);
+              setDays(next);
+            }}
+            style={{ maxWidth: 140, marginTop: 8 }}
+            aria-label="عدد الأيام"
+          />
+        ) : null}
         <input type="hidden" name="days" value={days} />
       </div>
 

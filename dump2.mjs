@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const S='03b88973-7e45-431d-a664-015196451e1e';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/app/stage/'+S,{waitUntil:'networkidle'});
+console.log('STAGE_CTAS',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('a.btn,button.btn')].map(x=>({tag:x.tagName,t:x.innerText.trim(),dis:x.disabled??null,href:x.getAttribute('href')})))));
+await p.goto('http://localhost:3000/app',{waitUntil:'networkidle'});
+console.log('TODAY_CTAS',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('a.btn,button.btn')].map(x=>({tag:x.tagName,t:x.innerText.trim(),href:x.getAttribute('href')})))));
+await b.close();

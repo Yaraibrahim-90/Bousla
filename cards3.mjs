@@ -1,0 +1,26 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const B='http://localhost:3340';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(5000);
+await p.goto(B+'/app/tracks?tab=courses',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+const box = await p.locator('.ccard').first().boundingBox();
+console.log('cards:', await p.locator('.ccard').count(), '| first card:', JSON.stringify(box && {w: Math.round(box.width), h: Math.round(box.height)}));
+await p.screenshot({path:'/workspace/shots/i15-cards3.png',fullPage:true});
+// admin at phone width
+const m = await (await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']})).newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+const mp = await m.newPage();
+await mp.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await mp.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await mp.fill('input[name="password"]',pass);
+await mp.click('button:has-text("دخول")'); await mp.waitForTimeout(5000);
+await mp.goto(B+'/admin',{waitUntil:'domcontentloaded'}); await mp.waitForTimeout(2000);
+console.log('admin scrollW:', await mp.evaluate(()=>document.documentElement.scrollWidth));
+await p.close();
+await b.close();
+process.exit(0);

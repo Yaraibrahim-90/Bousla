@@ -1,0 +1,37 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const SB='https://hyeihittxjbtrpzmyxvm.supabase.co', K='sb_publishable_xmxpvomBNx0rPmYsMoXLkA_D_rZt_T0';
+const B='http://localhost:3361';
+const SRC='a08674ee-6dce-40c0-b944-bb748e172029';
+const STAGE='03b88973-7e45-431d-a664-015196451e1e';
+const tk = await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:'yara.ibr0405@gmail.com',password:pass})}).then(r=>r.json());
+const T=tk.access_token;
+const rest=(p,m,b)=>fetch(`${SB}/rest/v1/${p}`,{method:m,headers:{apikey:K,Authorization:`Bearer ${T}`,'Content-Type':'application/json',Prefer:'return=representation'},body:b?JSON.stringify(b):undefined}).then(async r=>({s:r.status,j:await r.json().catch(()=>null)}));
+await rest(`courses?title_ar=eq.${encodeURIComponent('Excel من الصفر')}`,'DELETE');
+const ins=await rest('courses','POST',{title_ar:'Excel من الصفر',summary_ar:'كورس واحد يوديك من أول الشيت لحد تحليل البيانات.',level:'مبتدئ'});
+const CID=ins.j[0].id;
+await rest('course_sources','POST',{course_id:CID,source_id:SRC,sort:1});
+
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(5000);
+// start the course, keep 60 minutes a day
+await p.goto(B+'/app/course/'+CID,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1600);
+await p.locator('button:has-text("كمل بالمصدر دا")').first().click(); await p.waitForTimeout(2500);
+await p.locator('.wiz-opt:has-text("٦٠")').first().click(); await p.waitForTimeout(400);
+await p.locator('button:has-text("جّهز خطتي")').first().click(); await p.waitForTimeout(4000);
+const enr=await rest(`course_enrollments?course_id=eq.${CID}&select=id,daily_minutes`,'GET');
+const tasks=await rest(`course_tasks?course_enrollment_id=eq.${enr.j[0].id}&select=id,day_index,minutes,title_ar&order=day_index`,'GET');
+console.log('daily', enr.j[0].daily_minutes, 'days', tasks.j.length, 'day1', JSON.stringify(tasks.j[0]), 'day2', JSON.stringify(tasks.j[1]));
+await p.screenshot({path:'/workspace/shots/p1-course-plan.png', fullPage:true});
+await p.goto(B+`/app/course/${CID}/day/${tasks.j[0].id}`,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+await p.screenshot({path:'/workspace/shots/p2-course-day.png', fullPage:true});
+const frame = await p.evaluate(()=>{const f=document.querySelector('.player__frame'); return f? f.getAttribute('src') : null;});
+console.log('player src', frame);
+console.log('caption', (await p.innerText('.player__caption')).replace(/\s+/g,' '));
+await rest(`courses?id=eq.${CID}`,'DELETE');
+await b.close();

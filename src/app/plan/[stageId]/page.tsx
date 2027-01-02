@@ -17,12 +17,16 @@ export default async function PlanPage({ params }: { params: Promise<{ stageId: 
   const stage = await getStageById(supabase, stageId);
   if (!stage) notFound();
 
-  const track = await getTrackById(supabase, stage.track_id);
-  const profile = await getProfile(supabase, user.id);
-  const enrollment = await getActiveEnrollment(supabase, user.id);
+  /* one round trip for everything that only needs the stage, one more for the progress,
+     one for the parts — instead of seven in a row */
+  const [track, profile, enrollment, sources] = await Promise.all([
+    getTrackById(supabase, stage.track_id),
+    getProfile(supabase, user.id),
+    getActiveEnrollment(supabase, user.id),
+    getStageSources(supabase, stage.id),
+  ]);
   const progress = enrollment ? await getStageProgress(supabase, enrollment.id) : [];
   const stageProgress = progress.find((row) => row.stage_id === stage.id);
-  const sources = await getStageSources(supabase, stage.id);
   const chosen =
     sources.find((row) => row.source_id === stageProgress?.chosen_source_id) ??
     sources.find((row) => row.is_default) ??
@@ -40,6 +44,7 @@ export default async function PlanPage({ params }: { params: Promise<{ stageId: 
       stageMinutes={chosen?.source?.total_minutes ?? stage.est_minutes ?? 0}
       initialMinutes={profile?.daily_minutes ?? 30}
       initialDays={profile?.days_per_week ?? 5}
+      initialPicked={((profile as unknown as { study_days?: number[] | null } | null)?.study_days ?? []).slice()}
       parts={parts.map((part) => ({
         id: part.id,
         ord: part.ord,

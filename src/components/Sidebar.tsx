@@ -41,7 +41,7 @@ export function Sidebar({ name, email, doneStages, totalStages, trackName, strea
   return (
     <aside className="sidebar">
       <Link href="/app" className="sidebar__brand">
-        <img src="/icons/logo-mascot.png" width={24} height={29} alt="" />
+        <CompassMark size={26} />
         بوصلـة
       </Link>
 
@@ -70,11 +70,6 @@ export function Sidebar({ name, email, doneStages, totalStages, trackName, strea
       })}
 
       <div className="sidebar__divider" />
-
-      <Link href="/app/settings" className={`nav-item${pathname.startsWith("/app/settings") ? " nav-item--on" : ""}`}>
-        <GearIcon size={15} />
-        الإعدادات
-      </Link>
 
       <div className="sidebar__foot">
         {trackName ? <div className="streak-box">

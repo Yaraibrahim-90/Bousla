@@ -6,8 +6,10 @@ export default async function MePlanPage() {
   const { supabase, user } = await requireUser();
   const enrollment = await getActiveEnrollment(supabase, user.id);
   if (!enrollment) redirect("/onboarding/field");
-  const stages = await getStages(supabase, enrollment.track_id);
-  const progress = await getStageProgress(supabase, enrollment.id);
+  const [stages, progress] = await Promise.all([
+    getStages(supabase, enrollment.track_id),
+    getStageProgress(supabase, enrollment.id),
+  ]);
   const current =
     stages.find((stage) => progress.find((p) => p.stage_id === stage.id)?.status !== "done") ??
     stages[0] ??

@@ -1,6 +1,6 @@
-import { MeView } from "../view";
+import { redirect } from "next/navigation";
 
-/* screen 29 «مساري — المراحل»: the same screen with the المراحل tab on */
+/* المراحل lives in تقني only — مساري shows the cards and each card's own تقدّمي page */
 export default function MeIndexPage() {
-  return <MeView tab="marahil" />;
+  redirect("/app/me");
 }

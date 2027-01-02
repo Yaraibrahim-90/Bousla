@@ -156,7 +156,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ slug:
                 <span>أيام في الأسبوع</span>
                 <b>{countAr(profile?.days_per_week ?? 5, nouns.day)}</b>
               </div>
-              <Link className="btn trk-time__btn" href="/app/settings">
+              <Link className="btn trk-time__btn" href="/app/me/plan">
                 عدّل وقتك
               </Link>
             </div>

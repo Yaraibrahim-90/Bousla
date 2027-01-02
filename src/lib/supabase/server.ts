@@ -23,3 +23,15 @@ export async function createClient() {
     },
   );
 }
+
+/** a client that carries a token instead of cookies, so its reads can be cached by user */
+export function createClientWithToken(accessToken: string) {
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: { getAll: () => [], setAll: () => {} },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    },
+  );
+}

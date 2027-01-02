@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+const shot=async n=>{await p.waitForTimeout(1000);await p.screenshot({path:'/workspace/shots/'+n+'.png'});console.log(n,'::',p.url().replace('http://localhost:3000',''),'::',(await p.evaluate(()=>document.querySelector('h1')?.innerText||document.title)).replace(/\n/g,' '));};
+await p.goto('http://localhost:3000/app',{waitUntil:'networkidle'});
+await shot('h4-today');
+await Promise.all([p.waitForURL('**/app/day/**',{timeout:15000}),p.locator('a.btn',{hasText:'كمل الدرس'}).first().click()]);
+await p.waitForLoadState('networkidle');
+await shot('h5-lesson');
+await b.close();

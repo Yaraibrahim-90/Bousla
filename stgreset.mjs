@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ storageState: '.auth.json', viewport: { width: 1110, height: 900 } });
+const p = await c.newPage();
+await p.goto('http://localhost:3000/app/settings', { waitUntil: 'networkidle' });
+await p.locator('.stg-day').nth(4).click();
+await p.locator('input[name="minutes"][value="30"]').check();
+await p.locator('.stg-foot button').click();
+await p.waitForTimeout(2500);
+await p.reload({ waitUntil: 'networkidle' });
+console.log('DAYS:', await p.locator('.stg-row__m').first().innerText());
+console.log('MIN:', await p.locator('input[name="minutes"]:checked').getAttribute('value'));
+await b.close();

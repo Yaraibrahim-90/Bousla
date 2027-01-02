@@ -1,0 +1,122 @@
+[
+ {
+  "num": "021",
+  "name": "app-home",
+  "path": "/app",
+  "auth": "user"
+ },
+ {
+  "num": "022",
+  "name": "app-day",
+  "path": "/app/day/1039dd10-23ff-46c3-ae23-f7ae5e47143a",
+  "auth": "user"
+ },
+ {
+  "num": "023",
+  "name": "app-day-quiz",
+  "path": "/app/day/1039dd10-23ff-46c3-ae23-f7ae5e47143a/quiz",
+  "auth": "user"
+ },
+ {
+  "num": "024",
+  "name": "tracks",
+  "path": "/app/tracks",
+  "auth": "user"
+ },
+ {
+  "num": "025",
+  "name": "track",
+  "path": "/app/track?track=data-analysis-from-zero",
+  "auth": "user"
+ },
+ {
+  "num": "026",
+  "name": "languages",
+  "path": "/app/languages",
+  "auth": "user"
+ },
+ {
+  "num": "027",
+  "name": "languages-slug",
+  "path": "/app/languages/german",
+  "auth": "user"
+ },
+ {
+  "num": "028",
+  "name": "languages-level",
+  "path": "/app/languages/german/A1",
+  "auth": "user"
+ },
+ {
+  "num": "029",
+  "name": "languages-stage",
+  "path": "/app/languages/german/A1/1",
+  "auth": "user"
+ },
+ {
+  "num": "030",
+  "name": "languages-sources",
+  "path": "/app/languages/german/A1/1/sources",
+  "auth": "user"
+ },
+ {
+  "num": "031",
+  "name": "languages-part",
+  "path": "/app/languages/german/A1/1/part/1",
+  "auth": "user"
+ },
+ {
+  "num": "032",
+  "name": "languages-part-done",
+  "path": "/app/languages/german/A1/1/part/1/done",
+  "auth": "user"
+ },
+ {
+  "num": "033",
+  "name": "languages-skills",
+  "path": "/app/languages/german/A1/1/skills",
+  "auth": "user"
+ },
+ {
+  "num": "034",
+  "name": "languages-words",
+  "path": "/app/languages/german/A1/1/words",
+  "auth": "user"
+ },
+ {
+  "num": "035",
+  "name": "languages-quiz",
+  "path": "/app/languages/german/A1/1/quiz",
+  "auth": "user"
+ },
+ {
+  "num": "036",
+  "name": "languages-project",
+  "path": "/app/languages/german/A1/1/project",
+  "auth": "user"
+ },
+ {
+  "num": "037",
+  "name": "community",
+  "path": "/app/community",
+  "auth": "user"
+ },
+ {
+  "num": "038",
+  "name": "community-new",
+  "path": "/app/community/new",
+  "auth": "user"
+ },
+ {
+  "num": "039",
+  "name": "community-challenge",
+  "path": "/app/community/challenge/00000000-0000-0000-0000-000000000000",
+  "auth": "user"
+ },
+ {
+  "num": "040",
+  "name": "community-inside",
+  "path": "/app/community/challenge/00000000-0000-0000-0000-000000000000/inside",
+  "auth": "user"
+ }
+]

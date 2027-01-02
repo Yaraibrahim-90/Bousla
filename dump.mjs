@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const ids = JSON.parse(fs.readFileSync('/workspace/shots/ids.json','utf8'));
+const B='http://localhost:3311';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button[type="submit"]'); await p.waitForTimeout(5000);
+await p.goto(B+'/admin/stage/'+ids.stage+'/parts',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2000);
+console.log('PARTS PAGE |', (await p.innerText('body')).replace(/\s+/g,' ').slice(150, 900));
+console.log('inputs:', await p.$$eval('input', e=>e.map(x=>x.name+':'+x.type)));
+await p.goto(B+'/app/day/'+ids.task,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+console.log('PART PAGE |', (await p.innerText('body')).replace(/\s+/g,' ').slice(150, 800));
+console.log('links:', await p.$$eval('a', e=>e.map(x=>x.getAttribute('href')).filter(h=>h&&/youtu/.test(h))));
+await b.close();

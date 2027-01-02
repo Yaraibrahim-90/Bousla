@@ -1,0 +1,14 @@
+import { createClient } from "@supabase/supabase-js";
+import fs from "fs";
+const env = fs.readFileSync(".env.local","utf8");
+const gk = k => (env.match(new RegExp("^"+k+"=(.*)$","m"))||[])[1]?.trim();
+const sb = createClient(gk("NEXT_PUBLIC_SUPABASE_URL"), gk("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
+await sb.auth.signInWithPassword({ email:"yara.ibr0405@gmail.com", password: fs.readFileSync('.qa-pass','utf8').trim() });
+const st = await sb.from("stages").select("id, ord, name_ar").limit(3);
+console.log("stages ok:", JSON.stringify(st.data), st.error?.message ?? "");
+const p = await sb.from("stages").select("is_published").limit(1);
+console.log("stages.is_published:", p.error ? `MISSING (${p.error.message})` : "exists");
+const sp = await sb.from("stage_progress").select("id").limit(1);
+console.log("stage_progress:", sp.error?.message ?? "ok");
+const en = await sb.from("enrollments").select("id, track_id, current_stage_id").limit(2);
+console.log("enrollments:", JSON.stringify(en.data));

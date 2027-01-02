@@ -1,0 +1,44 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const SB='https://hyeihittxjbtrpzmyxvm.supabase.co', K='sb_publishable_xmxpvomBNx0rPmYsMoXLkA_D_rZt_T0';
+const B='http://localhost:3362', ST='03b88973-7e45-431d-a664-015196451e1e', SRC='a08674ee-6dce-40c0-b944-bb748e172029';
+const tk = await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:'yara.ibr0405@gmail.com',password:pass})}).then(r=>r.json());
+const T=tk.access_token;
+const rest=(p,m,b)=>fetch(`${SB}/rest/v1/${p}`,{method:m,headers:{apikey:K,Authorization:`Bearer ${T}`,'Content-Type':'application/json',Prefer:'return=representation'},body:b?JSON.stringify(b):undefined}).then(async r=>({s:r.status,j:await r.json().catch(()=>null)}));
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")'); await p.waitForTimeout(4500);
+// 1. rebuild her stage plan at 60 min/day through the new edit screen
+await p.goto(B+'/plan/'+ST+'/edit',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1600);
+await p.locator('.pe-chip:has-text("٦٠")').first().click(); await p.waitForTimeout(250);
+await p.locator('button:has-text("حفظ")').first().click(); await p.waitForTimeout(5000);
+console.log('after save url', p.url());
+const rows = await rest(`day_tasks?enrollment_id=eq.04f34b8c-5bb0-4c06-ac0a-45038c5bdcdf&stage_id=eq.${ST}&select=day_index,status,minutes,title_ar,scheduled_for&order=day_index`,'GET');
+console.log('stage rows', JSON.stringify(rows.j));
+await p.goto(B+'/app/me/plan',{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200);
+await p.screenshot({path:'/workspace/shots/r1-stage-plan.png', fullPage:true});
+const dayHref = (await p.$$eval('a.rdy-sess', els => els.map(e => e.getAttribute('href')))).filter(Boolean);
+console.log('day links', JSON.stringify(dayHref.slice(0,3)));
+if (dayHref[1]) { await p.goto(B+dayHref[1],{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2200); await p.screenshot({path:'/workspace/shots/r2-stage-day.png', fullPage:true}); console.log('day2 ok'); }
+// 2. course at 60
+await rest(`courses?title_ar=eq.${encodeURIComponent('Excel من الصفر')}`,'DELETE');
+const ins=await rest('courses','POST',{title_ar:'Excel من الصفر',summary_ar:'كورس واحد يوديك من أول الشيت لحد تحليل البيانات.',level:'مبتدئ'});
+const CID=ins.j[0].id;
+await rest('course_sources','POST',{course_id:CID,source_id:SRC,sort:1});
+await p.goto(B+'/app/course/'+CID,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1500);
+await p.locator('button:has-text("كمل بالمصدر دا")').first().click(); await p.waitForTimeout(2200);
+await p.locator('.wiz-opt:has-text("٦٠")').first().click(); await p.waitForTimeout(400);
+await p.locator('button:has-text("جّهز خطتي")').first().click(); await p.waitForTimeout(4000);
+const crows = await rest(`course_tasks?course_enrollment_id=eq.${(await rest(`course_enrollments?course_id=eq.${CID}&select=id`,'GET')).j[0].id}&select=day_index,minutes,title_ar,scheduled_for&order=day_index`,'GET');
+console.log('course rows', JSON.stringify(crows.j.slice(0,3)), 'days', crows.j.length);
+await p.screenshot({path:'/workspace/shots/r3-course-plan.png', fullPage:true});
+await p.goto(B+`/app/course/${CID}/day/${(await rest(`course_tasks?course_enrollment_id=eq.${(await rest(`course_enrollments?course_id=eq.${CID}&select=id`,'GET')).j[0].id}&select=id&order=day_index&limit=1`,'GET')).j[0].id}`,{waitUntil:'domcontentloaded'});
+await p.waitForTimeout(2200);
+await p.screenshot({path:'/workspace/shots/r4-course-day.png', fullPage:true});
+await rest(`courses?id=eq.${CID}`,'DELETE');
+console.log('cleanup', JSON.stringify((await rest('courses?select=id','GET')).j));
+await b.close();

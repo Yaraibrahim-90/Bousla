@@ -1,0 +1,27 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('.qa-pass','utf8').trim();
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1110, height: 697 }, deviceScaleFactor: 2 });
+const p = await c.newPage();
+p.setDefaultTimeout(90000);
+await p.goto('http://localhost:3000/login', { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('#email');
+await p.fill('#email','yara.ibr0405@gmail.com');
+await p.fill('#password', pass);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(9000);
+await p.goto('http://localhost:3000/app', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(3000);
+const nav = await p.evaluate(() => [...document.querySelectorAll('.sidebar a, .sidebar button')].map(e => e.textContent.trim()).filter(Boolean));
+console.log('sidebar items:', JSON.stringify(nav));
+const m = await p.evaluate(() => {
+  const cs = getComputedStyle(document.body);
+  const card = document.querySelector('.me-card') || document.querySelector('.stat-card');
+  return { bodyBg: cs.backgroundColor, bodyFont: cs.fontFamily, cardBg: card?getComputedStyle(card).backgroundColor:null, noto: document.fonts.check('12px "Noto Kufi Arabic"') };
+});
+console.log('metrics:', JSON.stringify(m));
+await p.screenshot({ path: '/workspace/shots/sb-app.png' });
+const bell = await p.locator('.bell__all').count();
+console.log('bell panel trigger present:', await p.locator('.topbar button').count());
+await b.close();

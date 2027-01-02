@@ -19,39 +19,80 @@ export type TrackCard = {
   icon?: string | null;
 };
 
-export function TracksView({ cards, initialQuery = "" }: { cards: TrackCard[]; initialQuery?: string }) {
+export type CourseCard = { id: string; title: string; meta: string; summary: string | null; cover?: string | null };
+
+export function TracksView({
+  cards,
+  courses = [],
+  tab = "tracks",
+  initialQuery = "",
+}: {
+  cards: TrackCard[];
+  courses?: CourseCard[];
+  tab?: "tracks" | "courses";
+  initialQuery?: string;
+}) {
   const [q, setQ] = useState(initialQuery);
-  const [filter, setFilter] = useState<"all" | "free">("all");
-  const shown = cards.filter((c) => {
-    const matchesQuery = !q.trim() || c.name.includes(q.trim());
-    const matchesFilter = filter === "all" || c.allFree;
-    return matchesQuery && matchesFilter;
-  });
+  const shown = cards.filter((c) => !q.trim() || c.name.includes(q.trim()));
   return (
     <>
       <div className="page-head">
         <h1 className="page-title">تقني</h1>
         <p className="page-sub">
-          {cards.length
-            ? `${cards.length === 1 ? "مسار واحد" : cards.length === 2 ? "مسارين" : `${ar(cards.length)} مسارات`}`
-            : "مفيش مسارات"}{" "}
-          · اختار اللي يناسبك
+          {tab === "courses"
+            ? courses.length
+              ? `${courses.length === 1 ? "كورس واحد" : courses.length === 2 ? "كورسين" : `${ar(courses.length)} كورسات`} · كورس لوحده من غير مسار كامل`
+              : "مفيش كورسات لسه"
+            : cards.length
+              ? `${cards.length === 1 ? "مسار واحد" : cards.length === 2 ? "مسارين" : `${ar(cards.length)} مسارات`} · اختار اللي يناسبك`
+              : "مفيش مسارات"}
         </p>
       </div>
 
       <div className="filters">
         <div className="filters__pills">
-          <button type="button" className={`pill${filter === "all" ? " pill--on" : ""}`} onClick={() => setFilter("all")}>
-            كل المسارات
-          </button>
-          <button type="button" className={`pill${filter === "free" ? " pill--on" : ""}`} onClick={() => setFilter("free")}>
-            مجاني
-          </button>
+          <Link className={`pill${tab === "tracks" ? " pill--on" : ""}`} href="/app/tracks">
+            المسارات
+          </Link>
+          <Link className={`pill${tab === "courses" ? " pill--on" : ""}`} href="/app/tracks?tab=courses">
+            كورسات
+          </Link>
         </div>
-        <input className="filters__search" placeholder="ابحث عن مسار..." aria-label="بحث عن مسار" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="filters__search" placeholder={tab === "courses" ? "ابحث عن كورس..." : "ابحث عن مسار..."} aria-label={tab === "courses" ? "بحث عن كورس" : "بحث عن مسار"} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
-      {cards.length ? (
+      {tab === "courses" ? (
+        courses.length ? (
+          <div className="cgrid">
+            {courses.map((course) => (
+              <article key={course.id} className="ccard">
+                <Link href={`/app/course/${course.id}`} className="ccard__cover" aria-label={course.title}>
+                  {course.cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={course.cover} alt="" />
+                  ) : (
+                    <span className="ccard__fallback" aria-hidden="true">
+                      <span className="ccard__mark">{course.title.slice(0, 1)}</span>
+                    </span>
+                  )}
+                </Link>
+                <div className="ccard__body">
+                  <h2 className="ccard__name">{course.title}</h2>
+                  <p className="ccard__meta">{course.meta}</p>
+                  <Link className="btn btn--primary btn--sm" href={`/app/course/${course.id}`}>
+                    ابدأ الكورس
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-box">
+            <p className="empty-box__title">مفيش كورسات لسه</p>
+            <p className="empty-box__body">أول ما نضيف كورس، هتلاقيه هنا لوحده من غير مسار كامل.</p>
+          </div>
+        )
+      ) : cards.length ? (
         <div className="tracks">
           {shown.map((t) => (
             <article key={t.id} className={`tcard${t.active ? " tcard--on" : ""}`}>
@@ -97,16 +138,16 @@ export function TracksView({ cards, initialQuery = "" }: { cards: TrackCard[]; i
         </div>
       ) : (
         <div className="empty-box">
-          <p className="empty-box__title">{q.trim() ? "مفيش مسار بالاسم ده" : filter === "free" ? "مفيش مسار بمصادر مجانية كلها" : "مفيش مسارات متاحة لسه"}</p>
+          <p className="empty-box__title">{q.trim() ? "مفيش مسار بالاسم ده" : "مفيش مسارات متاحة لسه"}</p>
           <p className="empty-box__body">أول ما تتضاف مسارات في قاعدة البيانات، هتلاقيها هنا على قد مجالك.</p>
         </div>
       )}
 
       <div className="suggest">
         <span>مجالك مش موجود؟ اقترحه واحنا نضيفه بمسار كامل.</span>
-        <button className="btn btn--sm" type="button">
+        <Link className="btn btn--sm" href="/app/suggest">
           اقترح مجال
-        </button>
+        </Link>
       </div>
     </>
   );

@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({storageState:'.auth.json',viewport:{width:1110,height:697}});
+const p=await c.newPage();
+await p.goto('http://localhost:3000/plan/03b88973-7e45-431d-a664-015196451e1e/ready',{waitUntil:'networkidle'});
+await p.evaluate(()=>window.scrollTo(0,0));
+await p.waitForTimeout(1000);
+await p.screenshot({path:'/workspace/shots/m-ready2.png'});
+console.log('scroll', await p.evaluate(()=>window.scrollY));
+await b.close();
