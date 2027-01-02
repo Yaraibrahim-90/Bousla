@@ -1679,10 +1679,15 @@ a.adm-row { text-decoration: none; color: inherit; }
   .sidebar__brand,
   .sidebar__divider,
   .sidebar__foot { display: none !important; }
-  .sidebar__nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; width: 100%; min-width: 0; }
+  .sidebar { height: auto; min-height: 58px; align-items: stretch; }
+  .sidebar__nav { display: flex; gap: 2px; width: 100%; min-width: 0; }
   .sidebar__nav::-webkit-scrollbar { display: none; }
-  .nav-item { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 9.5px; text-align: center; justify-content: center; }
-  .nav-item svg { width: 16px; height: 16px; }
+  .nav-item {
+    flex: 1 1 0; min-width: 0; height: auto; flex-direction: column; gap: 3px;
+    padding: 6px 2px; font-size: 10px; line-height: 1.15; text-align: center;
+    justify-content: center; white-space: nowrap; border-radius: 12px;
+  }
+  .nav-item svg { width: 18px; height: 18px; flex: none; }
   .tcard { min-width: 0; width: auto; }
   .shell__main { width: 100%; overflow-x: hidden; padding: 0 12px calc(74px + env(safe-area-inset-bottom)); }
   .topbar { height: 52px; }
