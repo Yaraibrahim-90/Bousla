@@ -1954,3 +1954,13 @@ button.cmt-day { font-family: inherit; cursor: pointer; }
   .site-foot__links { flex-wrap: wrap; gap: 14px; }
   .site-foot__copy { margin-inline-start: 0; }
 }
+
+/* phone: the challenge day card stacks, the plan week strip scrolls without clipping */
+@media (max-width: 640px) {
+  .cmt-banner { flex-direction: column; align-items: stretch; gap: 10px; }
+  .chal-today__actions { width: 100%; flex-wrap: wrap; }
+  .chal-today__actions .btn { flex: 1 1 auto; text-align: center; }
+  .rdy-week { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .rdy-week::-webkit-scrollbar { display: none; }
+  .rdy-day { flex: none; min-width: 62px; scroll-snap-align: start; }
+}
