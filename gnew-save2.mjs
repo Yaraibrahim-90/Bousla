@@ -1,0 +1,36 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const pass = fs.readFileSync('/home/sandbox/.vault/bousla-app-account-69fff6/password','utf8').trim();
+const SB='https://hyeihittxjbtrpzmyxvm.supabase.co', K='sb_publishable_xmxpvomBNx0rPmYsMoXLkA_D_rZt_T0';
+const B='http://localhost:3362';
+const tk = await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:'yara.ibr0405@gmail.com',password:pass})}).then(r=>r.json());
+const T=tk.access_token;
+const rest=async(p,m)=>{const r=await fetch(`${SB}/rest/v1/${p}`,{method:m,headers:{apikey:K,Authorization:`Bearer ${T}`,'Content-Type':'application/json','Prefer':'return=representation'}});return {s:r.status,t:await r.text()};};
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1110,height:697}})).newPage();
+await p.goto(B+'/login',{waitUntil:'domcontentloaded'});
+await p.fill('input[name="email"]','yara.ibr0405@gmail.com');
+await p.fill('input[name="password"]',pass);
+await p.click('button:has-text("دخول")');
+try { await p.waitForURL('**/app**',{timeout:20000}); } catch {}
+await p.goto(B+'/app/community/groups/new',{waitUntil:'load'}); await p.waitForTimeout(2500);
+await p.fill('.gnew input.input','شلة تحليل البيانات — دفعة ديسمبر');
+await p.fill('.gnew textarea.input','بنراجع وبنذاكر مع بعض.');
+// «مين يدخل» = بدعوة بس (first such chip in the DOM)
+await p.locator('.gnew-chip', {hasText:'بدعوة بس'}).first().click();
+await p.locator('.gnew-rule').fill('نسلّم التمرين قبل الجمعة');
+await p.locator('.gnew-chip--ghost', {hasText:'قاعدة'}).first().click();
+await p.waitForTimeout(400);
+console.log('summary', (await p.locator('.gnew-summary').innerText()).slice(0,120));
+await p.locator('.gnew-foot__cta').click(); await p.waitForTimeout(4000);
+const gid = p.url().match(/group\/([0-9a-f-]+)/)?.[1];
+console.log('gid', gid);
+await p.goto(B+`/app/community/group/${gid}`,{waitUntil:'load'}); await p.waitForTimeout(2500);
+const h = await p.content();
+const meta = (h.match(/grp-band__meta[^>]*>([\s\S]*?)<\/span>/)||[])[1] || '';
+console.log('meta', meta.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim());
+console.log('rule shown', /نسلّم التمرين/.test(h));
+await p.screenshot({path:'/workspace/shots/f7-gsaved.png', fullPage:true});
+console.log('db', (await rest(`groups?id=eq.${gid}&select=name_ar,kind,track_id,join_mode,write_mode,rules_ar`,'GET')).t.slice(0,400));
+await rest(`groups?id=eq.${gid}`,'DELETE');
+await b.close();

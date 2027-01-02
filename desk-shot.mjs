@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const B='http://localhost:3362';
+const [route, tag, w] = process.argv.slice(2);
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:Number(w)||1440,height:900}})).newPage();
+await p.goto(B+route,{waitUntil:'load'}); await p.waitForTimeout(1200);
+const m = await p.evaluate(()=>({docW: document.documentElement.scrollWidth, winW: window.innerWidth}));
+console.log(tag, JSON.stringify(m));
+await p.screenshot({path:`/workspace/shots/${tag}.png`, fullPage:true});
+await b.close();
