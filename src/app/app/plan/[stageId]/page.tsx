@@ -1,6 +1,3 @@
-import { PlanScreen } from "@/components/PlanScreen";
+import Page from "@/app/plan/[stageId]/page";
 
-export default async function AppPlanPage({ params }: { params: Promise<{ stageId: string }> }) {
-  const { stageId } = await params;
-  return <PlanScreen stageId={stageId} backHref={`/app/stage/${stageId}`} />;
-}
+export default Page;

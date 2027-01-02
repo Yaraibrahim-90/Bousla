@@ -166,7 +166,7 @@ export default async function TrackPage({
               </div>
             </div>
             {currentStage ? (
-              <Link className="btn btn--block trk-time__btn" href={`/plan/${currentStage.id}`}>
+              <Link className="btn btn--block trk-time__btn" href={`/app/plan/${currentStage.id}`}>
                 عدل وقتك
               </Link>
             ) : null}

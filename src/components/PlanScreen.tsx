@@ -162,7 +162,7 @@ export async function PlanScreen({
       planTitle="خطة المرحلة يوم بيوم"
       planCount={tasks.length}
       planCountNoun="part"
-      editHref={`/plan/${stage.id}/edit`}
+      editHref={`/app/plan/${stage.id}/edit`}
       notice={`لو فوتت يوم، الخطة بتتظبط لوحدها — آخر يوم ليك ${lastDate ? shortDateLabel(lastDate) : "—"}.`}
       foot={
         firstTask

@@ -1688,7 +1688,42 @@ a.adm-row { text-decoration: none; color: inherit; }
     justify-content: center; white-space: nowrap; border-radius: 12px;
   }
   .nav-item svg { width: 18px; height: 18px; flex: none; }
-  .tcard { min-width: 0; width: auto; }
+  .tcard {
+    min-width: 0; width: auto; flex-direction: column; align-items: stretch; gap: 10px;
+    padding: 12px 16px 12px 32px; min-height: 0;
+  }
+  .tcard__head { width: auto; }
+  .tcard__name { font-size: 15px; }
+  .tcard__path { gap: 6px; }
+  .tcard__btn { width: 100%; height: 38px; }
+  .tcard__progress { top: 10px; bottom: 10px; }
+  .rdy-plan__date { flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .rdy-plan__day-name { font-size: 12px; }
+  .rdy-plan__date-num { font-size: 10.5px; }
+  .rdy-plan__day .pill { font-size: 10px; flex: none; white-space: nowrap; }
+  .rdy-plan { max-height: none; overflow: visible; padding-inline-end: 0; padding-bottom: 4px; }
+  .pill { white-space: nowrap; }
+  .btn { white-space: nowrap; }
+  .adm-chip { white-space: nowrap; flex: none; }
+  .srcs__count { flex: none; white-space: nowrap; }
+  .topbar__search { min-width: 0; }
+  .grp-band { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+  .grp-band__name { font-size: 18px; }
+  .grp-band__actions { margin-inline-start: auto; }
+  .grp-band__rules { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+  .grp-rule { max-width: 100%; }
+  .adm-table, .adm-list, table { max-width: 100%; }
+  .adm-scroll, .adm-tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .srcs__bar { flex-wrap: wrap; gap: 6px; }
+  .topbar { gap: 6px; }
+  .topbar__form { flex: 1 1 auto; min-width: 0; }
+  .topbar__search { width: 100%; min-width: 0; }
+  .round-btn { flex: none; }
+  .adm-filters { flex-wrap: wrap; gap: 6px; }
+  .crt-actions { flex-wrap: wrap; gap: 8px; }
+  .pill--sm { height: auto; min-height: 26px; padding: 4px 10px; line-height: 1.2; }
+  .rdy-sess { gap: 8px; }
+  .rdy-sess__title { min-width: 0; overflow-wrap: anywhere; }
   .shell__main { width: 100%; overflow-x: hidden; padding: 0 12px calc(74px + env(safe-area-inset-bottom)); }
   .topbar { height: 52px; }
   .page-title { font-size: 20px; line-height: 22px; }

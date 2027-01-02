@@ -185,7 +185,7 @@ export async function chooseCourseSourceAction(formData: FormData): Promise<void
 
   revalidatePath(`/app/course/${courseId}`);
   /* the same step the stage takes: the time page first, then the plan */
-  redirect(`/plan/course/${courseId}`);
+  redirect(`/app/plan/course/${courseId}`);
 }
 
 /** the admin publishes a course: a name plus the sources it carries */

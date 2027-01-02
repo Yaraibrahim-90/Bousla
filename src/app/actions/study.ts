@@ -214,7 +214,7 @@ export async function chooseSourceAction(formData: FormData): Promise<void> {
   await generateTasksForStage(supabase, row.enrollment_id, stageId, sourceId, profile);
 
   revalidatePath(`/app/stage/${stageId}`);
-  redirect(`/plan/${stageId}`);
+  redirect(`/app/plan/${stageId}`);
 }
 
 /** daily minutes + days per week, saved on the profile, then replan the stage */

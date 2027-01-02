@@ -134,7 +134,7 @@ export default async function CoursePlanPage({ params }: { params: Promise<{ id:
       planTitle="خطة الكورس يوم بيوم"
       planCount={tasks.length}
       planCountNoun="day"
-      editHref={`/plan/course/${id}`}
+      editHref={`/app/plan/course/${id}`}
       notice="كل يوم بياخد جزء من المصدر، والأيام بتمشي بالترتيب لحد آخر يوم في الكورس."
       foot={
         firstOpen

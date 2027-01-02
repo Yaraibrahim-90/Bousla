@@ -1,6 +1,8 @@
-import { redirect } from "next/navigation";
+import PlanPage from "@/app/plan/[stageId]/page";
 
-export default async function StageTimeRedirect({ params }: { params: Promise<{ id: string }> }) {
+/* «جهّز وقتك» lives inside the app shell: render the plan setup screen here instead of
+   redirecting to /plan/[stageId], which sits outside the shell. */
+export default async function StageTimePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  redirect(`/plan/${id}`);
+  return PlanPage({ params: Promise.resolve({ stageId: id }) });
 }

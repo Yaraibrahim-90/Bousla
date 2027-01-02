@@ -38,7 +38,7 @@ export default async function PlanEditPage({ params }: { params: Promise<{ stage
     <PlanEdit
       stageId={stage.id}
       stageLabel={`المرحلة ${ar(stage.ord)} · ${stage.name_ar}`}
-      backHref={`/plan/${stage.id}`}
+      backHref={`/app/plan/${stage.id}`}
       currentMinutes={profile?.daily_minutes ?? 30}
       daysPerWeek={profile?.days_per_week ?? 5}
       totalMinutes={totalMinutes}
